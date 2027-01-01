@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    " A ",
+    " T "
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:arcane_amber"
+    },
+    "T": {
+      "item": "aether_core:tempered_copper_ingot"
+    }
+  },
+  "result": {
+    "item": "aether_core:amber_spellblade",
+    "count": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB",
+    "SFS",
+    "CCC"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:blast_furnace"
+    },
+    "S": {
+      "item": "aether_core:cindersteel_ingot"
+    },
+    "F": {
+      "item": "aether_tech:tech_frame"
+    },
+    "C": {
+      "item": "aether_tech:arcane_coil"
+    }
+  },
+  "result": {
+    "item": "aether_tech:alloy_smelter",
+    "count": 1
+  }
+}

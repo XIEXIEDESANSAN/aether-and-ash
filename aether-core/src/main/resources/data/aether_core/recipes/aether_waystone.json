@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BEB",
+    "BBB"
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:aether_shard"
+    },
+    "B": {
+      "item": "aether_core:ash_brick_block"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "result": {
+    "item": "aether_core:aether_waystone",
+    "count": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "block.arcane_forge.runic_altar": "符文祭坛",
+  "block.arcane_forge.arcane_pedestal": "魔力柱",
+  "item.arcane_forge.arcane_wand": "魔导权杖",
+  "item.arcane_forge.gravity_staff": "引力奇点法杖",
+  "item.arcane_forge.chronos_blink_relic": "时隙闪现遗物",
+  "item.arcane_forge.aegis_ward_totem": "苍穹结界图腾",
+  "item.arcane_forge.ember_lance_grimoire": "余烬长枪魔典",
+  "item.arcane_forge.runic_catalyst": "符文触媒核心",
+  "item.arcane_forge.aether_focus": "苍穹聚能晶核",
+  "enchantment.arcane_forge.soul_siphon": "汲魂",
+  "enchantment.arcane_forge.armor_piercer": "破甲穿刺",
+  "enchantment.arcane_forge.aether_guard": "苍穹御魔",
+  "item.arcane_forge.storm_caller_staff": "唤雷风暴法杖"
+}

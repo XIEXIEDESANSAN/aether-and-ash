@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " V ",
+    "WSW",
+    " C "
+  ],
+  "key": {
+    "V": {
+      "item": "aether_core:voidglass_shard"
+    },
+    "W": {
+      "item": "aether_core:waystone_scroll"
+    },
+    "S": {
+      "item": "aether_core:aether_shard"
+    },
+    "C": {
+      "item": "aether_core:aether_cell"
+    }
+  },
+  "result": {
+    "item": "aether_core:aether_recall_stone",
+    "count": 1
+  }
+}

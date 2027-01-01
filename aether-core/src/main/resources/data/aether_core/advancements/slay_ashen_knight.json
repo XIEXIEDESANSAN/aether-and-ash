@@ -1,0 +1,27 @@
+{
+  "parent": "aether_core:craft_ash_iron_armor",
+  "display": {
+    "icon": {
+      "item": "relic_ruin:ashen_greatsword"
+    },
+    "title": "古墓焚剑",
+    "description": "讨伐焦炎骑士古墓中的中期小 Boss【荒野焦炎骑士】并夺取焦炎大剑",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "relic_ruin:ashen_knight"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "experience": 120
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PIP",
+    "CFC",
+    "BBB"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "I": {
+      "item": "aether_core:cindersteel_ingot"
+    },
+    "C": {
+      "item": "aether_tech:arcane_coil"
+    },
+    "F": {
+      "item": "aether_tech:tech_frame"
+    },
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    }
+  },
+  "result": {
+    "item": "aether_tech:arcane_crusher",
+    "count": 1
+  }
+}

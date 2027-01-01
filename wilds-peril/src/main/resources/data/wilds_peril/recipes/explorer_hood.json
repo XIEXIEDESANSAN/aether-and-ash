@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LLL",
+    "LTL"
+  ],
+  "key": {
+    "L": {
+      "item": "aether_core:hardened_leather"
+    },
+    "T": {
+      "item": "aether_core:tempered_copper_ingot"
+    }
+  },
+  "result": {
+    "item": "wilds_peril:explorer_hood",
+    "count": 1
+  }
+}

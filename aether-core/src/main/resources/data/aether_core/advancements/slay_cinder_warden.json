@@ -1,0 +1,27 @@
+{
+  "parent": "aether_core:craft_cindersteel",
+  "display": {
+    "icon": {
+      "item": "relic_ruin:warden_core"
+    },
+    "title": "余烬终结者",
+    "description": "在征召祭坛击败双阶段中期 Boss【余烬典狱长】",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "relic_ruin:cinder_warden"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "experience": 150
+  }
+}

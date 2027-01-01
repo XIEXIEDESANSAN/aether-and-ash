@@ -1,0 +1,31 @@
+{
+  "parent": "aether_core:build_runic_altar",
+  "display": {
+    "icon": {
+      "item": "arcane_forge:storm_caller_staff"
+    },
+    "title": "唤雷者",
+    "description": "通过符文祭坛仪式铸造【唤雷风暴法杖】召唤天雷劈敌",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "arcane_forge:storm_caller_staff"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 60
+  }
+}

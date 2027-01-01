@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "aether_tech:crushed_aetherium"
+  },
+  "result": "aether_core:aether_dust",
+  "experience": 1.0,
+  "cookingtime": 140
+}

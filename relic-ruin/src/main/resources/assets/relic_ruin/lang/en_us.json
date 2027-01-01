@@ -1,0 +1,21 @@
+{
+  "block.relic_ruin.ruin_stone_bricks": "Ancient Ruin Bricks",
+  "block.relic_ruin.boss_summon_altar": "Citadel Summoning Altar",
+  "item.relic_ruin.cinder_heart": "Cinder Heart (Summons Warden)",
+  "item.relic_ruin.warden_core": "Warden's Core",
+  "item.relic_ruin.aether_crown": "Aether Crown (Summons Sovereign)",
+  "item.relic_ruin.sovereign_heart": "Sovereign's Heart",
+  "item.relic_ruin.aetherblade": "Aetherblade",
+  "item.relic_ruin.sovereign_aegis": "Sovereign's Aegis",
+  "item.relic_ruin.aetherium_helmet": "Aetherium Helmet",
+  "item.relic_ruin.aetherium_chestplate": "Aetherium Chestplate",
+  "item.relic_ruin.aetherium_leggings": "Aetherium Leggings",
+  "item.relic_ruin.aetherium_boots": "Aetherium Boots",
+  "entity.relic_ruin.cinder_warden": "The Cinder Warden",
+  "entity.relic_ruin.sovereign_ash_aether": "The Sovereign of Ash & Aether",
+  "entity.relic_ruin.wandering_artificer": "Wandering Artificer",
+  "entity.relic_ruin.frontier_ranger": "Frontier Ranger",
+  "entity.relic_ruin.arcane_scholar": "Arcane Scholar",
+  "item.relic_ruin.ashen_greatsword": "Ashen Greatsword",
+  "entity.relic_ruin.ashen_knight": "Ashen Knight"
+}

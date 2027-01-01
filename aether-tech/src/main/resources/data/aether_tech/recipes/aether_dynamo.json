@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "BFB",
+    "RRR"
+  ],
+  "key": {
+    "C": {
+      "item": "aether_tech:arcane_coil"
+    },
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    },
+    "F": {
+      "item": "aether_tech:tech_frame"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "aether_tech:aether_dynamo",
+    "count": 1
+  }
+}

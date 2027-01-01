@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " II",
+    " SI",
+    "B  "
+  ],
+  "key": {
+    "I": {
+      "item": "aether_core:cindersteel_ingot"
+    },
+    "S": {
+      "item": "minecraft:chain"
+    },
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    }
+  },
+  "result": {
+    "item": "aether_tech:grappling_hook",
+    "count": 1
+  }
+}

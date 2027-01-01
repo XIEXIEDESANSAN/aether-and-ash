@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "AWA"
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:aetherium_ingot"
+    },
+    "W": {
+      "item": "relic_ruin:warden_core"
+    }
+  },
+  "result": {
+    "item": "relic_ruin:aetherium_helmet",
+    "count": 1
+  }
+}

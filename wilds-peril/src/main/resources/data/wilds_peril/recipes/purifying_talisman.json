@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "BAB",
+    " G "
+  ],
+  "key": {
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    },
+    "A": {
+      "item": "aether_core:aether_dust"
+    },
+    "G": {
+      "item": "wilds_peril:venomous_gland"
+    }
+  },
+  "result": {
+    "item": "wilds_peril:purifying_talisman",
+    "count": 1
+  }
+}

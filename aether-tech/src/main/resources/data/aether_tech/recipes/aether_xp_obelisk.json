@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " E ",
+    "BAB",
+    "BBB"
+  ],
+  "key": {
+    "E": {
+      "item": "minecraft:emerald"
+    },
+    "A": {
+      "item": "aether_core:aether_shard"
+    },
+    "B": {
+      "item": "aether_core:ash_brick_block"
+    }
+  },
+  "result": {
+    "item": "aether_tech:aether_xp_obelisk",
+    "count": 1
+  }
+}

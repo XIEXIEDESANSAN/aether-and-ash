@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "item": "aether_core:copper_greataxe"
+    },
+    "title": "拓荒利刃",
+    "description": "锻造任意一把前期特色武器（回火铜巨斧、灰铁长矛或灰铁矿工锤）",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_core:copper_greataxe",
+              "aether_core:ash_iron_spear",
+              "aether_core:ash_iron_hammer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "aether_core:mine_amber_or_shard",
+  "rewards": {
+    "experience": 35
+  }
+}

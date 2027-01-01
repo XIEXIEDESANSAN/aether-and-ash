@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "aether_tech:aether_dynamo",
+    "aether_tech:arcane_crusher",
+    "aether_tech:alloy_smelter",
+    "aether_tech:aether_turret",
+    "aether_tech:aether_conduit",
+    "aether_tech:repair_pedestal"
+  ]
+}

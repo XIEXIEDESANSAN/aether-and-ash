@@ -1,0 +1,4 @@
+base { archivesName = "aether-tech" }
+dependencies {
+    implementation project(path: ":aether-core", configuration: "namedElements")
+}

@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "aether_tech:block/aether_conduit_core",
+    "t0": "aether_tech:block/aether_conduit_core"
+  },
+  "elements": [
+    {
+      "from": [5, 5, 5],
+      "to": [11, 11, 11],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [6.5, 6.5, 0],
+      "to": [9.5, 9.5, 16],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [0, 6.5, 6.5],
+      "to": [16, 9.5, 9.5],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    }
+  ]
+}

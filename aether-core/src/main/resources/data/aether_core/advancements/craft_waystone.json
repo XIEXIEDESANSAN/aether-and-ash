@@ -1,0 +1,32 @@
+{
+  "parent": "aether_core:craft_frontier_compass",
+  "display": {
+    "icon": {
+      "item": "aether_core:aether_waystone"
+    },
+    "title": "空间锚点",
+    "description": "制作或获取【以太传送碑】并配合归途卷轴实现跨距离回城",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_core:aether_waystone",
+              "aether_core:waystone_scroll"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 45
+  }
+}

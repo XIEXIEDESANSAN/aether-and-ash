@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "aether_tech:block/repair_pedestal_top",
+    "bottom": "aether_tech:block/machine_side",
+    "side": "aether_tech:block/machine_side"
+  }
+}

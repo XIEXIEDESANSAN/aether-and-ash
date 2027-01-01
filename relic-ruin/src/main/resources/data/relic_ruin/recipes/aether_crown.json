@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "A A",
+    "VWA",
+    "BBB"
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:aetherium_ingot"
+    },
+    "V": {
+      "item": "aether_core:voidglass_shard"
+    },
+    "W": {
+      "item": "relic_ruin:warden_core"
+    },
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    }
+  },
+  "result": {
+    "item": "relic_ruin:aether_crown",
+    "count": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "GAG",
+    " R "
+  ],
+  "key": {
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "A": {
+      "item": "aether_core:aether_cell"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "aether_tech:ore_scanner",
+    "count": 1
+  }
+}

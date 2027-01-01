@@ -1,0 +1,21 @@
+{
+  "block.aether_tech.aether_dynamo": "苍穹发电机",
+  "block.aether_tech.arcane_crusher": "魔导粉碎机",
+  "block.aether_tech.alloy_smelter": "魔导合金熔炉",
+  "block.aether_tech.aether_turret": "苍穹自动炮台",
+  "block.aether_tech.aether_conduit": "魔导能量导管",
+  "item.aether_tech.crushed_iron": "粉碎铁矿粉",
+  "item.aether_tech.crushed_gold": "粉碎金矿粉",
+  "item.aether_tech.crushed_copper": "粉碎铜矿粉",
+  "item.aether_tech.crushed_aetherium": "粉碎苍穹矿粉",
+  "item.aether_tech.tech_frame": "魔导机械框架",
+  "item.aether_tech.arcane_coil": "魔导电磁线圈",
+  "item.aether_tech.grappling_hook": "蒸汽钩索",
+  "item.aether_tech.aether_thruster_pack": "苍穹推进背包",
+  "item.aether_tech.ore_scanner": "便携矿脉探测仪",
+  "item.aether_tech.pulse_crossbow": "苍穹脉冲弩",
+  "container.aether_tech.machine": "魔导机械终端",
+  "block.aether_tech.repair_pedestal": "魔导修补台",
+  "block.aether_tech.aether_xp_obelisk": "苍穹经验塔",
+  "block.aether_tech.aether_magnet_pedestal": "以太磁吸收集塔"
+}

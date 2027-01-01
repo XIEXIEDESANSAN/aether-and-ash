@@ -1,0 +1,29 @@
+{
+  "parent": "aether_core:cindersteel",
+  "display": {
+    "icon": {
+      "item": "aether_core:aetherium_ingot"
+    },
+    "title": {
+      "translate": "advancement.aether_core.aetherium.title"
+    },
+    "description": {
+      "translate": "advancement.aether_core.aetherium.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "has_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_core:aetherium_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

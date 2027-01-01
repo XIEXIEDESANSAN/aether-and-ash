@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " R ",
+    "CKC",
+    " B "
+  ],
+  "key": {
+    "R": {
+      "item": "aether_core:crimson_shard"
+    },
+    "C": {
+      "item": "aether_core:cindersteel_ingot"
+    },
+    "K": {
+      "item": "wilds_peril:cinder_core"
+    },
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    }
+  },
+  "result": {
+    "item": "relic_ruin:cinder_heart",
+    "count": 1
+  }
+}

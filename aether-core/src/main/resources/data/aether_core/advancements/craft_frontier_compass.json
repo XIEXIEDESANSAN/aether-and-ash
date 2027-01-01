@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "aether_core:frontier_compass"
+    },
+    "title": "荒野寻迹",
+    "description": "合成【荒野寻迹罗盘】定位附近的酒馆、工坊、NPC与祭坛",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_core:frontier_compass"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "aether_core:mine_amber_or_shard",
+  "rewards": {
+    "experience": 25
+  }
+}

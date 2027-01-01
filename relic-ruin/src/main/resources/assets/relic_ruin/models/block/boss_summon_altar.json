@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "relic_ruin:block/boss_summon_altar_side",
+    "t0": "relic_ruin:block/boss_summon_altar_side",
+    "t1": "relic_ruin:block/boss_summon_altar_top"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 5, 16],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [2, 5, 2],
+      "to": [14, 12, 14],
+      "faces": {
+        "up": {"texture": "#t1"},
+        "down": {"texture": "#t1"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [1, 12, 1],
+      "to": [4, 16, 4],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [12, 12, 1],
+      "to": [15, 16, 4],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [1, 12, 12],
+      "to": [4, 16, 15],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [12, 12, 12],
+      "to": [15, 16, 15],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    }
+  ]
+}

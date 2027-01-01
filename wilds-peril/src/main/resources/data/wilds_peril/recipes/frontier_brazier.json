@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "ICI",
+    "BBB"
+  ],
+  "key": {
+    "I": {
+      "item": "aether_core:ash_iron_ingot"
+    },
+    "C": {
+      "item": "aether_core:arcane_amber"
+    },
+    "B": {
+      "item": "aether_core:ash_brick_block"
+    }
+  },
+  "result": {
+    "item": "wilds_peril:frontier_brazier",
+    "count": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BCB",
+    "AXA",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "aether_core:cindersteel_ingot"
+    },
+    "C": {
+      "item": "aether_tech:arcane_coil"
+    },
+    "A": {
+      "item": "aether_core:aether_cell"
+    },
+    "X": {
+      "item": "minecraft:crossbow"
+    }
+  },
+  "result": {
+    "item": "aether_tech:pulse_crossbow",
+    "count": 1
+  }
+}

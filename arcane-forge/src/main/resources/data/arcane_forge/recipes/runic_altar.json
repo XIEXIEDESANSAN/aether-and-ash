@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BAB",
+    "ODO",
+    "OOO"
+  ],
+  "key": {
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    },
+    "A": {
+      "item": "aether_core:aether_dust"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "item": "arcane_forge:runic_altar",
+    "count": 1
+  }
+}

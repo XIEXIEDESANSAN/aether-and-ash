@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "aether_tech:block/machine_side",
+    "front": "aether_tech:block/alloy_smelter_front",
+    "side": "aether_tech:block/machine_side"
+  }
+}

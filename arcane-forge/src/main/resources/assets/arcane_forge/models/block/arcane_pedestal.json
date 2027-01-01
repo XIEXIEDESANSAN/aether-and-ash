@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "arcane_forge:block/arcane_pedestal_side",
+    "t0": "arcane_forge:block/arcane_pedestal_side",
+    "t1": "arcane_forge:block/arcane_pedestal_top"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 2],
+      "to": [14, 3, 14],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [5, 3, 5],
+      "to": [11, 11, 11],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [3, 11, 3],
+      "to": [13, 14, 13],
+      "faces": {
+        "up": {"texture": "#t1"},
+        "down": {"texture": "#t1"},
+        "north": {"texture": "#t1"},
+        "south": {"texture": "#t1"},
+        "east": {"texture": "#t1"},
+        "west": {"texture": "#t1"}
+      }
+    }
+  ]
+}

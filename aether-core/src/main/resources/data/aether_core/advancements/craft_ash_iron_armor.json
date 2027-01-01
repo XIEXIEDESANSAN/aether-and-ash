@@ -1,0 +1,34 @@
+{
+  "parent": "aether_core:craft_explorer_armor",
+  "display": {
+    "icon": {
+      "item": "wilds_peril:ash_iron_chestplate"
+    },
+    "title": "灰铁重甲",
+    "description": "锻造前中期高防【灰铁战甲】部件（整套常驻抗性I）",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "wilds_peril:ash_iron_helmet",
+              "wilds_peril:ash_iron_chestplate",
+              "wilds_peril:ash_iron_leggings",
+              "wilds_peril:ash_iron_boots"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 40
+  }
+}

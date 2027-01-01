@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "aether_tech:arcane_crusher"
+    },
+    "title": "双倍产能",
+    "description": "搭建【魔导粉碎机】实现粗矿 1->2 双倍增产",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_tech:arcane_crusher"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "aether_core:build_repair_pedestal",
+  "rewards": {
+    "experience": 60
+  }
+}

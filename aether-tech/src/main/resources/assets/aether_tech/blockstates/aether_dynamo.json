@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aether_tech:block/aether_dynamo"
+    },
+    "facing=east": {
+      "model": "aether_tech:block/aether_dynamo",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aether_tech:block/aether_dynamo",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aether_tech:block/aether_dynamo",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aether_core:aetherium_block"
+    }
+  ],
+  "result": {
+    "item": "aether_core:aetherium_ingot",
+    "count": 9
+  }
+}

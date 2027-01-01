@@ -1,0 +1,33 @@
+{
+  "parent": "aether_core:mine_amber_or_shard",
+  "display": {
+    "icon": {
+      "item": "aether_core:wind_amber_charm"
+    },
+    "title": "副手遗物",
+    "description": "获取任意一枚副手被动遗物护符（风行/熔心/护盾）",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_core:wind_amber_charm",
+              "aether_core:ember_heart_charm",
+              "aether_core:aether_ward_charm"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 35
+  }
+}

@@ -1,0 +1,4 @@
+base { archivesName = "arcane-forge" }
+dependencies {
+    implementation project(path: ":aether-core", configuration: "namedElements")
+}

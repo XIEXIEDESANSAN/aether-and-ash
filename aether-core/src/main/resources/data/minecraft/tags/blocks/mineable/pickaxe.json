@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "aether_core:aetherium_ore",
+    "aether_core:deepslate_aetherium_ore",
+    "aether_core:cindersteel_block",
+    "aether_core:aetherium_block",
+    "aether_core:runic_brass_block",
+    "aether_core:aether_lantern",
+    "aether_core:ash_brick_block",
+    "aether_core:aether_waystone",
+    "aether_tech:aether_xp_obelisk",
+    "wilds_peril:frontier_brazier",
+    "aether_tech:aether_magnet_pedestal"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "wilds_peril:aether_flask"
+    },
+    {
+      "item": "aether_core:aether_dust"
+    }
+  ],
+  "result": {
+    "item": "wilds_peril:aether_flask",
+    "count": 1
+  }
+}

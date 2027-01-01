@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "ASA",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:aetherium_ingot"
+    },
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    },
+    "S": {
+      "item": "relic_ruin:sovereign_heart"
+    }
+  },
+  "result": {
+    "item": "relic_ruin:sovereign_aegis",
+    "count": 1
+  }
+}

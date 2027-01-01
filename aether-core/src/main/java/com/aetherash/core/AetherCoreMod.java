@@ -1,0 +1,347 @@
+package com.aetherash.core;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.ExperienceDroppingBlock;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.PickaxeItem;
+import net.minecraft.item.AxeItem;
+import net.minecraft.item.SwordItem;
+import net.minecraft.util.Formatting;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.minecraft.world.World;
+import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.feature.PlacedFeature;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class AetherCoreMod implements ModInitializer {
+    public static final String MOD_ID = "aether_core";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    public static final RegistryKey<ItemGroup> AETHER_TAB_KEY = RegistryKey.of(
+            RegistryKeys.ITEM_GROUP, new Identifier(MOD_ID, "main")
+    );
+
+    public static final RegistryKey<PlacedFeature> AETHERIUM_ORE_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE, new Identifier(MOD_ID, "aetherium_ore")
+    );
+
+    // Blocks
+    public static final Block AETHERIUM_ORE = registerBlock("aetherium_ore",
+            new ExperienceDroppingBlock(FabricBlockSettings.create().strength(3.5f, 4.0f).requiresTool().sounds(BlockSoundGroup.STONE), UniformIntProvider.create(3, 6)));
+    public static final Block DEEPSLATE_AETHERIUM_ORE = registerBlock("deepslate_aetherium_ore",
+            new ExperienceDroppingBlock(FabricBlockSettings.create().strength(4.8f, 5.0f).requiresTool().sounds(BlockSoundGroup.DEEPSLATE), UniformIntProvider.create(4, 7)));
+    public static final Block CINDERSTEEL_BLOCK = registerBlock("cindersteel_block",
+            new Block(FabricBlockSettings.create().strength(5.5f, 7.0f).requiresTool().sounds(BlockSoundGroup.METAL)));
+    public static final Block AETHERIUM_BLOCK = registerBlock("aetherium_block",
+            new Block(FabricBlockSettings.create().strength(7.0f, 10.0f).requiresTool().luminance(6).sounds(BlockSoundGroup.METAL)));
+    public static final Block RUNIC_BRASS_BLOCK = registerBlock("runic_brass_block",
+            new Block(FabricBlockSettings.create().strength(4.5f, 6.0f).requiresTool().sounds(BlockSoundGroup.METAL)));
+    public static final Block AETHER_LANTERN = registerBlock("aether_lantern",
+            new Block(FabricBlockSettings.create().strength(2.0f, 4.0f).luminance(15).sounds(BlockSoundGroup.LANTERN)));
+    public static final Block ASH_BRICK_BLOCK = registerBlock("ash_brick_block",
+            new Block(FabricBlockSettings.create().strength(3.0f, 6.0f).requiresTool().sounds(BlockSoundGroup.STONE)));
+    public static final Block AETHER_WAYSTONE = registerBlock("aether_waystone",
+            new AetherWaystoneBlock(FabricBlockSettings.create().strength(5.0f, 12.0f).requiresTool().nonOpaque().luminance(10).sounds(BlockSoundGroup.STONE)));
+
+    // Core Materials (Early -> Mid -> Endgame)
+    public static final Item AETHER_CODEX = registerItem("aether_codex", new AetherCodexItem(new FabricItemSettings().maxCount(1)));
+    public static final Item ASH_IRON_INGOT = registerItem("ash_iron_ingot", new Item(new FabricItemSettings()));
+    public static final Item TEMPERED_COPPER_INGOT = registerItem("tempered_copper_ingot", new Item(new FabricItemSettings()));
+    public static final Item ARCANE_AMBER = registerItem("arcane_amber", new Item(new FabricItemSettings()));
+    public static final Item HARDENED_LEATHER = registerItem("hardened_leather", new Item(new FabricItemSettings()));
+    public static final Item AETHER_SHARD = registerItem("aether_shard", new Item(new FabricItemSettings()));
+    public static final Item RAW_AETHERIUM = registerItem("raw_aetherium", new Item(new FabricItemSettings()));
+    public static final Item AETHERIUM_INGOT = registerItem("aetherium_ingot", new Item(new FabricItemSettings()));
+    public static final Item CINDERSTEEL_INGOT = registerItem("cindersteel_ingot", new Item(new FabricItemSettings()));
+    public static final Item RUNIC_BRASS_INGOT = registerItem("runic_brass_ingot", new Item(new FabricItemSettings()));
+    public static final Item AETHER_DUST = registerItem("aether_dust", new Item(new FabricItemSettings()));
+    public static final Item CRIMSON_SHARD = registerItem("crimson_shard", new Item(new FabricItemSettings()));
+    public static final Item VOIDGLASS_SHARD = registerItem("voidglass_shard", new Item(new FabricItemSettings()));
+    public static final Item AETHER_CELL = registerItem("aether_cell", new Item(new FabricItemSettings().maxCount(16)));
+
+    // Early & Mid Weapons/Tools
+    public static final Item COPPER_GREATAXE = registerItem("copper_greataxe", new FrontierGearItems.CopperGreataxeItem(new FabricItemSettings()));
+    public static final Item ASH_IRON_SPEAR = registerItem("ash_iron_spear", new FrontierGearItems.AshIronSpearItem(new FabricItemSettings()));
+    public static final Item ASH_IRON_HAMMER = registerItem("ash_iron_hammer",
+            new FrontierGearItems.AreaHammerItem(AetherToolMaterials.ASH_IRON, 2, -2.9F, false, new FabricItemSettings()));
+    public static final Item EXPLORER_LANTERN = registerItem("explorer_lantern", new FrontierGearItems.ExplorerLanternItem(new FabricItemSettings().maxCount(1)));
+    public static final Item FRONTIER_COMPASS = registerItem("frontier_compass", new FrontierGearItems.FrontierCompassItem(new FabricItemSettings().maxCount(1)));
+    public static final Item WAYSTONE_SCROLL = registerItem("waystone_scroll", new AetherWaystoneBlock.WaystoneScrollItem(new FabricItemSettings().maxCount(16)));
+    public static final Item AETHER_RECALL_STONE = registerItem("aether_recall_stone", new FrontierUtilityItems.AetherRecallStoneItem(new FabricItemSettings().maxDamage(9)));
+    public static final Item PORTABLE_WORKBENCH = registerItem("portable_workbench", new FrontierUtilityItems.PortableWorkbenchItem(new FabricItemSettings().maxCount(1)));
+    public static final Item CINDER_SHORTBOW = registerItem("cinder_shortbow", new FrontierUtilityItems.CinderShortbowItem(new FabricItemSettings().maxDamage(420)));
+    public static final Item WIND_AMBER_CHARM = registerItem("wind_amber_charm", new OffhandCharmItems.CharmItem("副手遗物：置于副手时常驻【速度 I】与【跳跃提升 I】", Formatting.YELLOW, new FabricItemSettings().maxCount(1)));
+    public static final Item EMBER_HEART_CHARM = registerItem("ember_heart_charm", new OffhandCharmItems.CharmItem("副手遗物：置于副手时常驻【防火】", Formatting.GOLD, new FabricItemSettings().maxCount(1)));
+    public static final Item AETHER_WARD_CHARM = registerItem("aether_ward_charm", new OffhandCharmItems.CharmItem("副手遗物：置于副手时每20秒自动刷新【伤害吸收 I】护盾", Formatting.AQUA, new FabricItemSettings().maxCount(1)));
+    public static final Item TEMPERED_COPPER_PICKAXE = registerItem("tempered_copper_pickaxe", new PickaxeItem(AetherToolMaterials.TEMPERED_COPPER, 1, -2.8F, new FabricItemSettings()));
+    public static final Item ASH_IRON_SWORD = registerItem("ash_iron_sword", new SwordItem(AetherToolMaterials.ASH_IRON, 3, -2.4F, new FabricItemSettings()));
+    public static final Item ASH_IRON_PICKAXE = registerItem("ash_iron_pickaxe", new PickaxeItem(AetherToolMaterials.ASH_IRON, 1, -2.8F, new FabricItemSettings()));
+    public static final Item ASH_IRON_AXE = registerItem("ash_iron_axe", new AxeItem(AetherToolMaterials.ASH_IRON, 5.5F, -3.0F, new FabricItemSettings()));
+    public static final Item AMBER_SPELLBLADE = registerItem("amber_spellblade", new FrontierGearItems.AmberSpellbladeItem(new FabricItemSettings()));
+    public static final Item CINDERSTEEL_HALBERD = registerItem("cindersteel_halberd", new FrontierGearItems.CindersteelHalberdItem(new FabricItemSettings()));
+    public static final Item CINDERSTEEL_GREATHAMMER = registerItem("cindersteel_greathammer",
+            new FrontierGearItems.AreaHammerItem(AetherToolMaterials.CINDERSTEEL, 3, -3.1F, true, new FabricItemSettings()));
+
+    public static final Item CINDERSTEEL_SWORD = registerItem("cindersteel_sword",
+            new SwordItem(AetherToolMaterials.CINDERSTEEL, 3, -2.4F, new FabricItemSettings()));
+    public static final Item CINDERSTEEL_PICKAXE = registerItem("cindersteel_pickaxe",
+            new PickaxeItem(AetherToolMaterials.CINDERSTEEL, 1, -2.8F, new FabricItemSettings()));
+    public static final Item AETHERIUM_SWORD = registerItem("aetherium_sword",
+            new SwordItem(AetherToolMaterials.AETHERIUM, 4, -2.3F, new FabricItemSettings()));
+    public static final Item AETHERIUM_PICKAXE = registerItem("aetherium_pickaxe",
+            new PickaxeItem(AetherToolMaterials.AETHERIUM, 1, -2.7F, new FabricItemSettings()));
+
+    private static Block registerBlock(String name, Block block) {
+        Identifier id = new Identifier(MOD_ID, name);
+        Registry.register(Registries.BLOCK, id, block);
+        Registry.register(Registries.ITEM, id, new BlockItem(block, new FabricItemSettings()));
+        return block;
+    }
+
+    private static Item registerItem(String name, Item item) {
+        return Registry.register(Registries.ITEM, new Identifier(MOD_ID, name), item);
+    }
+
+    public static boolean isBloodMoonActive(World world) {
+        if (world instanceof ServerWorld sw) {
+            ServerWorld overworld = sw.getServer().getOverworld();
+            return overworld != null && BloodMoonState.get(overworld).isActive();
+        }
+        return false;
+    }
+
+    @Override
+    public void onInitialize() {
+        Registry.register(Registries.ITEM_GROUP, AETHER_TAB_KEY, FabricItemGroup.builder()
+                .icon(() -> new ItemStack(AETHER_CODEX))
+                .displayName(Text.translatable("itemGroup.aether_core.main"))
+                .entries((ctx, entries) -> {
+                    entries.add(AETHER_CODEX);
+                    entries.add(ASH_IRON_INGOT);
+                    entries.add(TEMPERED_COPPER_INGOT);
+                    entries.add(ARCANE_AMBER);
+                    entries.add(HARDENED_LEATHER);
+                    entries.add(AETHER_SHARD);
+                    entries.add(AETHERIUM_ORE);
+                    entries.add(DEEPSLATE_AETHERIUM_ORE);
+                    entries.add(RAW_AETHERIUM);
+                    entries.add(AETHER_DUST);
+                    entries.add(CINDERSTEEL_INGOT);
+                    entries.add(RUNIC_BRASS_INGOT);
+                    entries.add(AETHERIUM_INGOT);
+                    entries.add(CRIMSON_SHARD);
+                    entries.add(VOIDGLASS_SHARD);
+                    entries.add(AETHER_CELL);
+                    entries.add(AETHER_LANTERN);
+                    entries.add(ASH_BRICK_BLOCK);
+                    entries.add(CINDERSTEEL_BLOCK);
+                    entries.add(RUNIC_BRASS_BLOCK);
+                    entries.add(AETHERIUM_BLOCK);
+                    entries.add(COPPER_GREATAXE);
+                    entries.add(ASH_IRON_SPEAR);
+                    entries.add(ASH_IRON_HAMMER);
+                    entries.add(EXPLORER_LANTERN);
+                    entries.add(FRONTIER_COMPASS);
+                    entries.add(AETHER_WAYSTONE);
+                    entries.add(WAYSTONE_SCROLL);
+                    entries.add(AETHER_RECALL_STONE);
+                    entries.add(PORTABLE_WORKBENCH);
+                    entries.add(CINDER_SHORTBOW);
+                    entries.add(WIND_AMBER_CHARM);
+                    entries.add(EMBER_HEART_CHARM);
+                    entries.add(AETHER_WARD_CHARM);
+                    entries.add(TEMPERED_COPPER_PICKAXE);
+                    entries.add(ASH_IRON_SWORD);
+                    entries.add(ASH_IRON_PICKAXE);
+                    entries.add(ASH_IRON_AXE);
+                    entries.add(AMBER_SPELLBLADE);
+                    entries.add(CINDERSTEEL_HALBERD);
+                    entries.add(CINDERSTEEL_GREATHAMMER);
+                    entries.add(CINDERSTEEL_SWORD);
+                    entries.add(CINDERSTEEL_PICKAXE);
+                    entries.add(AETHERIUM_SWORD);
+                    entries.add(AETHERIUM_PICKAXE);
+                }).build());
+
+        BiomeModifications.addFeature(
+                BiomeSelectors.foundInOverworld(),
+                GenerationStep.Feature.UNDERGROUND_ORES,
+                AETHERIUM_ORE_PLACED_KEY
+        );
+
+        // Vanilla Ore Intersection: mining Coal/Copper drops bonus Arcane Amber; Iron drops bonus Aether Shard!
+        PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
+            if (world.isClient || player.isCreative()) return;
+            Block b = state.getBlock();
+            if (b == Blocks.COAL_ORE || b == Blocks.DEEPSLATE_COAL_ORE || b == Blocks.COPPER_ORE || b == Blocks.DEEPSLATE_COPPER_ORE) {
+                if (world.random.nextFloat() < 0.09f) {
+                    world.spawnEntity(new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(ARCANE_AMBER)));
+                }
+            } else if (b == Blocks.IRON_ORE || b == Blocks.DEEPSLATE_IRON_ORE) {
+                if (world.random.nextFloat() < 0.11f) {
+                    world.spawnEntity(new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, new ItemStack(AETHER_SHARD)));
+                }
+            }
+        });
+
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ServerPlayerEntity player = handler.player;
+            ServerWorld overworld = server.getOverworld();
+            if (overworld != null && BloodMoonState.get(overworld).markWelcomedIfNew(player.getUuid())) {
+                player.getInventory().offerOrDrop(new ItemStack(AETHER_CODEX));
+                player.sendMessage(Text.literal("§b[苍穹铁律 v3.0] §7已发放《苍穹秘典》！挖煤矿/铜矿/铁矿均有概率掉落魔导琥珀与苍穹碎晶。"), false);
+            }
+        });
+
+        ServerTickEvents.END_WORLD_TICK.register(world -> {
+            if (world.getRegistryKey() != World.OVERWORLD) return;
+            long timeOfDay = world.getTimeOfDay() % 24000L;
+            long day = world.getTimeOfDay() / 24000L;
+            BloodMoonState state = BloodMoonState.get(world);
+
+            boolean isNight = timeOfDay >= 13000L && timeOfDay <= 23000L;
+            boolean isSeventhDay = day > 0 && (day % 7L == 0L);
+
+            if (!state.isActive() && isNight && isSeventhDay && state.getLastTriggeredDay() != day) {
+                state.setActive(true);
+                state.setLastTriggeredDay(day);
+                for (ServerPlayerEntity p : world.getServer().getPlayerManager().getPlayerList()) {
+                    p.sendMessage(Text.literal("§4§l[猩红蚀月降临] §c今夜怪物获得狂暴强化且无法入眠！击杀敌怪可掉落【猩红结晶】！"), false);
+                }
+            } else if (state.isActive() && !state.isForced() && !isNight) {
+                state.setActive(false);
+                for (ServerPlayerEntity p : world.getServer().getPlayerManager().getPlayerList()) {
+                    p.sendMessage(Text.literal("§6[猩红蚀月退散] §7黎明破晓，暗夜威胁暂时平息。"), false);
+                }
+            }
+
+            if (state.isActive() && world.getTime() % 40 == 0) {
+                for (ServerPlayerEntity p : world.getPlayers()) {
+                    world.spawnParticles(ParticleTypes.CRIMSON_SPORE, p.getX(), p.getY() + 2.5, p.getZ(), 10, 6.0, 2.0, 6.0, 0.02);
+                }
+            }
+        });
+
+        EntitySleepEvents.ALLOW_SLEEPING.register((player, sleepingPos) -> {
+            if (!player.getWorld().isClient && isBloodMoonActive(player.getWorld())) {
+                player.sendMessage(Text.literal("§c猩红蚀月高悬，你无法安然入睡！"), true);
+                return PlayerEntity.SleepFailureReason.NOT_SAFE;
+            }
+            return null;
+        });
+
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            if (entity instanceof HostileEntity hostile && isBloodMoonActive(world)) {
+                hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 6000, 0, false, true));
+                hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 6000, 0, false, true));
+                hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 6000, 0, false, false));
+            }
+        });
+
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (!entity.getWorld().isClient && entity instanceof HostileEntity && isBloodMoonActive(entity.getWorld())) {
+                if (entity.getRandom().nextFloat() < 0.40f) {
+                    entity.dropStack(new ItemStack(CRIMSON_SHARD, 1));
+                }
+            }
+        });
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            dispatcher.register(CommandManager.literal("aether")
+                    .then(CommandManager.literal("codex").executes(ctx -> {
+                        ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                        p.getInventory().offerOrDrop(new ItemStack(AETHER_CODEX));
+                        ctx.getSource().sendFeedback(() -> Text.literal("§b已发放《苍穹秘典》。"), false);
+                        return 1;
+                    }))
+                    .then(CommandManager.literal("status").executes(ctx -> {
+                        ServerWorld ow = ctx.getSource().getServer().getOverworld();
+                        long day = ow.getTimeOfDay() / 24000L;
+                        boolean active = BloodMoonState.get(ow).isActive();
+                        long next = ((day / 7L) + 1L) * 7L;
+                        ctx.getSource().sendFeedback(() -> Text.literal(
+                                "§b[苍穹铁律] §f当前第 §e" + day + " §f天 | 猩红蚀月: " +
+                                        (active ? "§4进行中" : "§a未激活") + " §f| 下次蚀月: 第 §c" + next + " §f夜"
+                        ), false);
+                        return 1;
+                    }))
+                    .then(CommandManager.literal("bloodmoon")
+                            .requires(src -> src.hasPermissionLevel(2))
+                            .then(CommandManager.argument("action", StringArgumentType.word())
+                                    .executes(ctx -> {
+                                        String act = StringArgumentType.getString(ctx, "action");
+                                        ServerWorld ow = ctx.getSource().getServer().getOverworld();
+                                        BloodMoonState st = BloodMoonState.get(ow);
+                                        if ("start".equalsIgnoreCase(act)) {
+                                            st.setActive(true);
+                                            st.setForced(true);
+                                            ow.setTimeOfDay((ow.getTimeOfDay() / 24000L) * 24000L + 14000L);
+                                            ctx.getSource().sendFeedback(() -> Text.literal("§4已强制开启猩红蚀月！"), true);
+                                        } else if ("stop".equalsIgnoreCase(act)) {
+                                            st.setActive(false);
+                                            st.setForced(false);
+                                            ctx.getSource().sendFeedback(() -> Text.literal("§a已结束猩红蚀月。"), true);
+                                        } else {
+                                            ctx.getSource().sendFeedback(() -> Text.literal("用法: /aether bloodmoon start|stop"), false);
+                                        }
+                                        return 1;
+                                    })))
+            );
+        });
+
+        
+        // Passive Offhand Charm relics
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            long t = server.getTicks();
+            if (t % 20 != 0) return;
+            for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                ItemStack off = p.getOffHandStack();
+                if (off.isOf(WIND_AMBER_CHARM)) {
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 60, 0, true, false));
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 60, 0, true, false));
+                } else if (off.isOf(EMBER_HEART_CHARM)) {
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 60, 0, true, false));
+                } else if (off.isOf(AETHER_WARD_CHARM) && t % 400 == 0) {
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 420, 0, true, false));
+                }
+            }
+        });
+
+        LOGGER.info("[Aether Core v5.0] Initialized successfully.");
+    }
+}

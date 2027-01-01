@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCB",
+    " V "
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:aether_dust"
+    },
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    },
+    "C": {
+      "item": "aether_core:crimson_shard"
+    },
+    "V": {
+      "item": "aether_core:voidglass_shard"
+    }
+  },
+  "result": {
+    "item": "arcane_forge:runic_catalyst",
+    "count": 1
+  }
+}

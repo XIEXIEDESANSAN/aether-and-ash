@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " L ",
+    "LCL",
+    " T "
+  ],
+  "key": {
+    "L": {
+      "item": "aether_core:hardened_leather"
+    },
+    "C": {
+      "item": "minecraft:crafting_table"
+    },
+    "T": {
+      "item": "aether_core:tempered_copper_ingot"
+    }
+  },
+  "result": {
+    "item": "aether_core:portable_workbench",
+    "count": 1
+  }
+}

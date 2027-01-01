@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "ADA",
+    " V "
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:raw_aetherium"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "V": {
+      "item": "aether_core:voidglass_shard"
+    }
+  },
+  "result": {
+    "item": "aether_core:aetherium_ingot",
+    "count": 1
+  }
+}

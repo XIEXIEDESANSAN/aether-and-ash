@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "aether_core",
+  "version": "${version}",
+  "name": "苍穹中枢 (Aether Core)",
+  "description": "苍穹铁律整合包核心：猩红蚀月、苍穹矿脉、秘典手册与跨模组底层框架。",
+  "authors": [
+    "Aether & Ash Studio"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.aetherash.core.AetherCoreMod"
+    ],
+    "client": [
+      "com.aetherash.core.AetherCoreClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": ">=0.92.0"
+  }
+}

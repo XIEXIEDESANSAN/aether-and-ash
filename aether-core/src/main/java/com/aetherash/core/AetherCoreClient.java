@@ -1,0 +1,15 @@
+package com.aetherash.core;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.RenderLayer;
+
+public class AetherCoreClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        AetherCodexItem.CLIENT_OPEN_SCREEN = () ->
+                MinecraftClient.getInstance().setScreen(new AetherCodexScreen());
+        BlockRenderLayerMap.INSTANCE.putBlock(AetherCoreMod.AETHER_WAYSTONE, RenderLayer.getCutout());
+    }
+}

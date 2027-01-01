@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "aether_core:cindersteel_block"
+    }
+  ],
+  "result": {
+    "item": "aether_core:cindersteel_ingot",
+    "count": 9
+  }
+}

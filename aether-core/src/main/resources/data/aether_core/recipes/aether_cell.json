@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "BAB",
+    " R "
+  ],
+  "key": {
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    },
+    "A": {
+      "item": "aether_core:aether_dust"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "aether_core:aether_cell",
+    "count": 2
+  }
+}

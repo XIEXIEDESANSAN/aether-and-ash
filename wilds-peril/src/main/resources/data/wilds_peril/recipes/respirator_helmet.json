@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB",
+    "BGB",
+    " C "
+  ],
+  "key": {
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "minecraft:charcoal"
+    }
+  },
+  "result": {
+    "item": "wilds_peril:respirator_helmet",
+    "count": 1
+  }
+}

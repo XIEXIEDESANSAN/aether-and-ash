@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  A",
+    " SA",
+    "WB "
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:aetherium_ingot"
+    },
+    "S": {
+      "item": "relic_ruin:sovereign_heart"
+    },
+    "W": {
+      "item": "relic_ruin:warden_core"
+    },
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    }
+  },
+  "result": {
+    "item": "relic_ruin:aetherblade",
+    "count": 1
+  }
+}

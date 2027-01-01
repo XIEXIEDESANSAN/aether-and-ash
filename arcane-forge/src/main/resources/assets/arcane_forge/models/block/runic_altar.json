@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "arcane_forge:block/runic_altar_side",
+    "t0": "arcane_forge:block/runic_altar_side",
+    "t1": "arcane_forge:block/runic_altar_top"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 4, 15],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [3, 4, 3],
+      "to": [13, 10, 13],
+      "faces": {
+        "up": {"texture": "#t0"},
+        "down": {"texture": "#t0"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [1, 10, 1],
+      "to": [15, 13, 15],
+      "faces": {
+        "up": {"texture": "#t1"},
+        "down": {"texture": "#t1"},
+        "north": {"texture": "#t0"},
+        "south": {"texture": "#t0"},
+        "east": {"texture": "#t0"},
+        "west": {"texture": "#t0"}
+      }
+    },
+    {
+      "from": [6, 13.5, 6],
+      "to": [10, 16, 10],
+      "faces": {
+        "up": {"texture": "#t1"},
+        "down": {"texture": "#t1"},
+        "north": {"texture": "#t1"},
+        "south": {"texture": "#t1"},
+        "east": {"texture": "#t1"},
+        "west": {"texture": "#t1"}
+      }
+    }
+  ]
+}

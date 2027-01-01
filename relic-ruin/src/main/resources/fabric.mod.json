@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "relic_ruin",
+  "version": "${version}",
+  "name": "秘境遗迹 (Relic & Ruin)",
+  "description": "世界生成秘境遗迹、两大双阶段机制Boss与终局神兵遗物。",
+  "authors": [
+    "Aether & Ash Studio"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.aetherash.relic.RelicRuinMod"
+    ],
+    "client": [
+      "com.aetherash.relic.RelicRuinClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": ">=0.92.0",
+    "aether_core": ">=1.0.0",
+    "wilds_peril": ">=1.0.0",
+    "arcane_forge": ">=1.0.0",
+    "aether_tech": ">=1.0.0"
+  }
+}

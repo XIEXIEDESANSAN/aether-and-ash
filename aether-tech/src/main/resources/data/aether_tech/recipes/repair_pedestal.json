@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TAT",
+    " I ",
+    "III"
+  ],
+  "key": {
+    "T": {
+      "item": "aether_core:tempered_copper_ingot"
+    },
+    "A": {
+      "item": "aether_core:arcane_amber"
+    },
+    "I": {
+      "item": "aether_core:ash_iron_ingot"
+    }
+  },
+  "result": {
+    "item": "aether_tech:repair_pedestal",
+    "count": 1
+  }
+}

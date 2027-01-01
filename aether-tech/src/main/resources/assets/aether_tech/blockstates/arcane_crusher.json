@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aether_tech:block/arcane_crusher"
+    },
+    "facing=east": {
+      "model": "aether_tech:block/arcane_crusher",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aether_tech:block/arcane_crusher",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aether_tech:block/arcane_crusher",
+      "y": 270
+    }
+  }
+}

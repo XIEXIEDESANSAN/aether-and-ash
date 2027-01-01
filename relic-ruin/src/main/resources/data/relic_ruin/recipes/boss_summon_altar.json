@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "C C",
+    "OVO",
+    "OOO"
+  ],
+  "key": {
+    "C": {
+      "item": "aether_core:crimson_shard"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "V": {
+      "item": "aether_core:voidglass_shard"
+    }
+  },
+  "result": {
+    "item": "relic_ruin:boss_summon_altar",
+    "count": 1
+  }
+}

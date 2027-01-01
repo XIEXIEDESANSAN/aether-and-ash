@@ -1,0 +1,21 @@
+{
+  "block.aether_tech.aether_dynamo": "Aether Dynamo",
+  "block.aether_tech.arcane_crusher": "Arcane Crusher",
+  "block.aether_tech.alloy_smelter": "Alloy Smelter",
+  "block.aether_tech.aether_turret": "Aether Turret",
+  "block.aether_tech.aether_conduit": "Aether Conduit",
+  "item.aether_tech.crushed_iron": "Crushed Iron Dust",
+  "item.aether_tech.crushed_gold": "Crushed Gold Dust",
+  "item.aether_tech.crushed_copper": "Crushed Copper Dust",
+  "item.aether_tech.crushed_aetherium": "Crushed Aetherium Dust",
+  "item.aether_tech.tech_frame": "Magitech Frame",
+  "item.aether_tech.arcane_coil": "Arcane Coil",
+  "item.aether_tech.grappling_hook": "Steam Grappling Hook",
+  "item.aether_tech.aether_thruster_pack": "Aether Thruster Pack",
+  "item.aether_tech.ore_scanner": "Portable Ore Scanner",
+  "item.aether_tech.pulse_crossbow": "Aether Pulse Crossbow",
+  "container.aether_tech.machine": "Magitech Terminal",
+  "block.aether_tech.repair_pedestal": "Arcane Repair Pedestal",
+  "block.aether_tech.aether_xp_obelisk": "Aether XP Obelisk",
+  "block.aether_tech.aether_magnet_pedestal": "Aether Magnet Collector"
+}

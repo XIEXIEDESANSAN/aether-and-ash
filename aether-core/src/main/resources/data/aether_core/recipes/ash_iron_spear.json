@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  A",
+    " S ",
+    "L  "
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:ash_iron_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "L": {
+      "item": "aether_core:hardened_leather"
+    }
+  },
+  "result": {
+    "item": "aether_core:ash_iron_spear",
+    "count": 1
+  }
+}

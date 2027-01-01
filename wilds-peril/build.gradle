@@ -1,0 +1,4 @@
+base { archivesName = "wilds-peril" }
+dependencies {
+    implementation project(path: ":aether-core", configuration: "namedElements")
+}

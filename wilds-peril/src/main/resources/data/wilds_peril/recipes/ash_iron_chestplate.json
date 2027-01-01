@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "III",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "aether_core:ash_iron_ingot"
+    }
+  },
+  "result": {
+    "item": "wilds_peril:ash_iron_chestplate",
+    "count": 1
+  }
+}

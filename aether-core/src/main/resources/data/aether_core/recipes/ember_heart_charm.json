@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "BAB",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:magma_cream"
+    },
+    "B": {
+      "item": "aether_core:tempered_copper_ingot"
+    },
+    "A": {
+      "item": "aether_core:arcane_amber"
+    }
+  },
+  "result": {
+    "item": "aether_core:ember_heart_charm",
+    "count": 1
+  }
+}

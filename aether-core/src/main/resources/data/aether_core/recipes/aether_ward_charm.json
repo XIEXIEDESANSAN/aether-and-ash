@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "IAI",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "aether_core:aether_shard"
+    },
+    "I": {
+      "item": "aether_core:ash_iron_ingot"
+    },
+    "A": {
+      "item": "aether_core:voidglass_shard"
+    }
+  },
+  "result": {
+    "item": "aether_core:aether_ward_charm",
+    "count": 1
+  }
+}

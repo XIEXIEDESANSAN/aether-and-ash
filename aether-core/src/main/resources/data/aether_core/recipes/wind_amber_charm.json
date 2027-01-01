@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "GAG",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "A": {
+      "item": "aether_core:arcane_amber"
+    }
+  },
+  "result": {
+    "item": "aether_core:wind_amber_charm",
+    "count": 1
+  }
+}

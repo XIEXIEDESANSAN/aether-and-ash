@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "C C",
+    "CCC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "aether_core:cindersteel_ingot"
+    }
+  },
+  "result": {
+    "item": "wilds_peril:cindersteel_chestplate",
+    "count": 1
+  }
+}

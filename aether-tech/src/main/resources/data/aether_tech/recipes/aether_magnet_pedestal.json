@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "R B",
+    "ICI",
+    "III"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "I": {
+      "item": "aether_core:ash_iron_ingot"
+    },
+    "C": {
+      "item": "aether_core:tempered_copper_ingot"
+    }
+  },
+  "result": {
+    "item": "aether_tech:aether_magnet_pedestal",
+    "count": 1
+  }
+}

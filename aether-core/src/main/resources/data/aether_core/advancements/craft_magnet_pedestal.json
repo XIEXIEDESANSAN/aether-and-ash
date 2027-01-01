@@ -1,0 +1,31 @@
+{
+  "parent": "aether_core:build_repair_pedestal",
+  "display": {
+    "icon": {
+      "item": "aether_tech:aether_magnet_pedestal"
+    },
+    "title": "磁力收集",
+    "description": "制作【以太磁吸收集塔】，自动将10格内掉落物吸入相邻箱子",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_tech:aether_magnet_pedestal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 40
+  }
+}

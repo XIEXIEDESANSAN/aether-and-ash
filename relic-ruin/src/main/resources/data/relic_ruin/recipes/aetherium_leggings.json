@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "A A",
+    "A A"
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:aetherium_ingot"
+    }
+  },
+  "result": {
+    "item": "relic_ruin:aetherium_leggings",
+    "count": 1
+  }
+}

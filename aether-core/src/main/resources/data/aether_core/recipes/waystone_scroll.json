@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PAP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "A": {
+      "item": "aether_core:aether_shard"
+    }
+  },
+  "result": {
+    "item": "aether_core:waystone_scroll",
+    "count": 2
+  }
+}

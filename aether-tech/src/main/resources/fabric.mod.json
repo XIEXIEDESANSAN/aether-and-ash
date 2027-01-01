@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "aether_tech",
+  "version": "${version}",
+  "name": "齿轮动力 (Aether Tech)",
+  "description": "苍穹能流电网、发电机、粉碎机、合金熔炉、自动炮台与冒险科技装备。",
+  "authors": [
+    "Aether & Ash Studio"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.aetherash.tech.AetherTechMod"
+    ],
+    "client": [
+      "com.aetherash.tech.AetherTechClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": ">=0.92.0",
+    "aether_core": ">=1.0.0"
+  }
+}

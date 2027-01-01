@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "aether_core:aetherium_ore",
+    "aether_core:deepslate_aetherium_ore",
+    "aether_core:cindersteel_block",
+    "aether_core:runic_brass_block"
+  ]
+}

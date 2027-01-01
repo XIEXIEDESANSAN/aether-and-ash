@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "GAG",
+    " G "
+  ],
+  "key": {
+    "B": {
+      "item": "aether_core:runic_brass_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "A": {
+      "item": "aether_core:aether_dust"
+    }
+  },
+  "result": {
+    "item": "wilds_peril:aether_flask",
+    "count": 1
+  }
+}

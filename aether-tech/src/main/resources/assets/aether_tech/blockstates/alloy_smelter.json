@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aether_tech:block/alloy_smelter"
+    },
+    "facing=east": {
+      "model": "aether_tech:block/alloy_smelter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "aether_tech:block/alloy_smelter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aether_tech:block/alloy_smelter",
+      "y": 270
+    }
+  }
+}

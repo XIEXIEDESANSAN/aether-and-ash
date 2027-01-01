@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "CFC",
+    "BBB"
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:aether_cell"
+    },
+    "C": {
+      "item": "aether_tech:arcane_coil"
+    },
+    "F": {
+      "item": "aether_tech:tech_frame"
+    },
+    "B": {
+      "item": "aether_core:cindersteel_ingot"
+    }
+  },
+  "result": {
+    "item": "aether_tech:aether_turret",
+    "count": 1
+  }
+}

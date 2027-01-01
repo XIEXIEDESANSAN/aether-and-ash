@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "arcane_forge:runic_altar"
+    },
+    "title": "符文共鸣",
+    "description": "建造或获取【符文祭坛】开启多方块雷击仪式",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "arcane_forge:runic_altar"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "aether_core:mine_amber_or_shard",
+  "rewards": {
+    "experience": 40
+  }
+}

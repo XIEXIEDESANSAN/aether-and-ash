@@ -1,0 +1,27 @@
+{
+  "parent": "aether_core:craft_aetherium_gear",
+  "display": {
+    "icon": {
+      "item": "relic_ruin:sovereign_heart"
+    },
+    "title": "苍穹新主",
+    "description": "击败终局 Boss【灰烬苍穹主宰】，终结灰烬纪元！",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "relic_ruin:sovereign_ash_aether"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

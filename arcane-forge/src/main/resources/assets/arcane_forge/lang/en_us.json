@@ -1,0 +1,15 @@
+{
+  "block.arcane_forge.runic_altar": "Runic Altar",
+  "block.arcane_forge.arcane_pedestal": "Arcane Pedestal",
+  "item.arcane_forge.arcane_wand": "Arcane Wand",
+  "item.arcane_forge.gravity_staff": "Staff of Gravity Well",
+  "item.arcane_forge.chronos_blink_relic": "Chronos Blink Relic",
+  "item.arcane_forge.aegis_ward_totem": "Aegis Ward Totem",
+  "item.arcane_forge.ember_lance_grimoire": "Ember Lance Grimoire",
+  "item.arcane_forge.runic_catalyst": "Runic Catalyst",
+  "item.arcane_forge.aether_focus": "Aether Focus",
+  "enchantment.arcane_forge.soul_siphon": "Soul Siphon",
+  "enchantment.arcane_forge.armor_piercer": "Armor Piercer",
+  "enchantment.arcane_forge.aether_guard": "Aether Guard",
+  "item.arcane_forge.storm_caller_staff": "Storm Caller Staff"
+}

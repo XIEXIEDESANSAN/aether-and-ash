@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "aether_core:block/cindersteel_block"
+    }
+  }
+}

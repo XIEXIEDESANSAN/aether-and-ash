@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "IAI",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "aether_core:tempered_copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "A": {
+      "item": "aether_core:arcane_amber"
+    }
+  },
+  "result": {
+    "item": "aether_core:frontier_compass",
+    "count": 1
+  }
+}

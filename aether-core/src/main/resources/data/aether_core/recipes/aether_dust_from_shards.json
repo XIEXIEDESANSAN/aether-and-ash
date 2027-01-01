@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "aether_core:aether_shard"
+    }
+  },
+  "result": {
+    "item": "aether_core:aether_dust",
+    "count": 1
+  }
+}

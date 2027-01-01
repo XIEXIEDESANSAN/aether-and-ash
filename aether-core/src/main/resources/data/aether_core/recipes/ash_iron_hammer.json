@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "ASA",
+    " S "
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:ash_iron_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "aether_core:ash_iron_hammer",
+    "count": 1
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "item": "arcane_forge:chronos_blink_relic"
+    },
+    "title": "秘法遗物",
+    "description": "通过符文祭坛仪式铸造任意一件法术遗物或【琥珀魔剑】",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_core:amber_spellblade",
+              "arcane_forge:chronos_blink_relic",
+              "arcane_forge:gravity_staff",
+              "arcane_forge:aegis_ward_totem",
+              "arcane_forge:ember_lance_grimoire"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "aether_core:build_runic_altar",
+  "rewards": {
+    "experience": 80
+  }
+}

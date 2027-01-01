@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "BAB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:copper_ingot"
+    },
+    "A": {
+      "item": "aether_core:aether_dust"
+    }
+  },
+  "result": {
+    "item": "aether_tech:arcane_coil",
+    "count": 2
+  }
+}

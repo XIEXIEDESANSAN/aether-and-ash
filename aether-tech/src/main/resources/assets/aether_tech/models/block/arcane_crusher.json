@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "aether_tech:block/machine_side",
+    "front": "aether_tech:block/arcane_crusher_front",
+    "side": "aether_tech:block/machine_side"
+  }
+}
