@@ -10,6 +10,11 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.LeveledCauldronBlock;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -84,6 +89,8 @@ public class AetherCoreMod implements ModInitializer {
             new Block(FabricBlockSettings.create().strength(3.0f, 6.0f).requiresTool().sounds(BlockSoundGroup.STONE)));
     public static final Block AETHER_WAYSTONE = registerBlock("aether_waystone",
             new AetherWaystoneBlock(FabricBlockSettings.create().strength(5.0f, 12.0f).requiresTool().nonOpaque().luminance(10).sounds(BlockSoundGroup.STONE)));
+    public static final Block QUENCHING_TROUGH = registerBlock("quenching_trough",
+            new QuenchingTroughBlock(FabricBlockSettings.create().strength(3.5f, 6.0f).requiresTool().nonOpaque().sounds(BlockSoundGroup.STONE)));
     public static final Block SOUL_GRAVE = registerBlock("soul_grave",
             new SoulGraveBlock(FabricBlockSettings.create().strength(4.0f, 1200.0f).nonOpaque().luminance(9).sounds(BlockSoundGroup.STONE)));
     public static final BlockEntityType<SoulGraveBlockEntity> SOUL_GRAVE_BE = Registry.register(
@@ -92,6 +99,8 @@ public class AetherCoreMod implements ModInitializer {
 
     // Core Materials (Early -> Mid -> Endgame)
     public static final Item AETHER_CODEX = registerItem("aether_codex", new AetherCodexItem(new FabricItemSettings().maxCount(1)));
+    public static final Item HOT_COPPER_INGOT = registerItem("hot_copper_ingot", new OffhandCharmItems.CharmItem("炽热坯料：手持右键【淬火水槽】或装水的【炼药锅】完成淬火！", Formatting.RED, new FabricItemSettings()));
+    public static final Item HOT_ASH_IRON_INGOT = registerItem("hot_ash_iron_ingot", new OffhandCharmItems.CharmItem("炽热坯料：手持右键【淬火水槽】或装水的【炼药锅】锻出灰铁锭！", Formatting.GOLD, new FabricItemSettings()));
     public static final Item ASH_IRON_INGOT = registerItem("ash_iron_ingot", new Item(new FabricItemSettings()));
     public static final Item TEMPERED_COPPER_INGOT = registerItem("tempered_copper_ingot", new Item(new FabricItemSettings()));
     public static final Item ARCANE_AMBER = registerItem("arcane_amber", new Item(new FabricItemSettings()));
@@ -169,6 +178,9 @@ public class AetherCoreMod implements ModInitializer {
                 .displayName(Text.translatable("itemGroup.aether_core.main"))
                 .entries((ctx, entries) -> {
                     entries.add(AETHER_CODEX);
+                    entries.add(QUENCHING_TROUGH);
+                    entries.add(HOT_COPPER_INGOT);
+                    entries.add(HOT_ASH_IRON_INGOT);
                     entries.add(ASH_IRON_INGOT);
                     entries.add(TEMPERED_COPPER_INGOT);
                     entries.add(ARCANE_AMBER);
@@ -248,6 +260,32 @@ public class AetherCoreMod implements ModInitializer {
                 player.getInventory().offerOrDrop(new ItemStack(AETHER_CODEX));
                 player.sendMessage(Text.literal("§b[苍穹铁律 v3.0] §7已发放《苍穹秘典》！挖煤矿/铜矿/铁矿均有概率掉落魔导琥珀与苍穹碎晶。"), false);
             }
+        });
+
+        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+            ItemStack held = player.getStackInHand(hand);
+            boolean isHotCu = held.isOf(HOT_COPPER_INGOT);
+            boolean isHotFe = held.isOf(HOT_ASH_IRON_INGOT);
+            if (!isHotCu && !isHotFe) return ActionResult.PASS;
+            BlockPos pos = hitResult.getBlockPos();
+            var st = world.getBlockState(pos);
+            if (st.isOf(Blocks.WATER_CAULDRON)) {
+                int lvl = st.get(LeveledCauldronBlock.LEVEL);
+                if (lvl > 0) {
+                    if (!world.isClient && world instanceof ServerWorld sw) {
+                        if (!player.getAbilities().creativeMode) held.decrement(1);
+                        ItemStack out = new ItemStack(isHotCu ? TEMPERED_COPPER_INGOT : ASH_IRON_INGOT, 1);
+                        player.getInventory().offerOrDrop(out);
+                        if (lvl <= 1) world.setBlockState(pos, Blocks.CAULDRON.getDefaultState(), 3);
+                        else world.setBlockState(pos, st.with(LeveledCauldronBlock.LEVEL, lvl - 1), 3);
+                        sw.playSound(null, pos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.9f, 1.15f);
+                        sw.spawnParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 10, 0.25, 0.2, 0.25, 0.04);
+                        player.sendMessage(Text.literal("§a[炼药锅淬火] §f滋啦——锻出 §e" + out.getName().getString()), true);
+                    }
+                    return ActionResult.SUCCESS;
+                }
+            }
+            return ActionResult.PASS;
         });
 
         ServerTickEvents.END_WORLD_TICK.register(world -> {
@@ -460,6 +498,6 @@ public class AetherCoreMod implements ModInitializer {
             }
         });
 
-        LOGGER.info("[Aether Core v6.0] Initialized successfully.");
+        LOGGER.info("[Aether Core v6.1] Initialized successfully.");
     }
 }

@@ -28,6 +28,23 @@ import java.util.List;
 
 public class RelicBossEntities {
 
+    // Shared anti-corpse-run helper: despawns boss cleanly if no alive survival/adventure player remains nearby
+    private static boolean checkWipeAndDespawn(HostileEntity boss, ServerWorld sw, ServerBossBar bossBar, String bossName, int noChallengerTicks) {
+        if (noChallengerTicks >= 60) {
+            for (ServerPlayerEntity p : sw.getPlayers()) {
+                if (p.squaredDistanceTo(boss) < 96.0 * 96.0) {
+                    p.sendMessage(Text.literal("§c§l[挑战失败] §7所有挑战者均已阵亡或撤离，" + bossName + " 消散于灰烬之中！"), false);
+                }
+            }
+            sw.spawnParticles(ParticleTypes.LARGE_SMOKE, boss.getX(), boss.getY() + 1.5, boss.getZ(), 45, 1.0, 1.2, 1.0, 0.05);
+            boss.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.2f, 0.6f);
+            bossBar.clearPlayers();
+            boss.discard();
+            return true;
+        }
+        return false;
+    }
+
     // ============================================================
     // BOSS 1: The Cinder Warden (余烬典狱长)
     // ============================================================
@@ -38,10 +55,20 @@ public class RelicBossEntities {
         private boolean phaseTwo = false;
         private int waveCooldown = 90;
         private int summonCooldown = 260;
+        private int antiPillarCooldown = 45;
+        private int noChallengerTicks = 0;
 
         public CinderWardenEntity(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
             this.experiencePoints = 120;
+            this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(RelicRuinMod.ASHEN_GREATSWORD));
+            this.equipStack(EquipmentSlot.HEAD, new ItemStack(WildsPerilMod.CINDERSTEEL_HELMET));
+            this.equipStack(EquipmentSlot.CHEST, new ItemStack(WildsPerilMod.CINDERSTEEL_CHESTPLATE));
+            this.equipStack(EquipmentSlot.LEGS, new ItemStack(WildsPerilMod.CINDERSTEEL_LEGGINGS));
+            this.equipStack(EquipmentSlot.FEET, new ItemStack(WildsPerilMod.CINDERSTEEL_BOOTS));
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                this.setEquipmentDropChance(slot, 0.0f);
+            }
         }
 
         public static DefaultAttributeContainer.Builder createAttributes() {
@@ -88,6 +115,18 @@ public class RelicBossEntities {
             bossBar.setPercent(this.getHealth() / this.getMaxHealth());
             ServerWorld sw = (ServerWorld) this.getWorld();
 
+            // Anti-corpse-run wipe check (after initial 2s grace period)
+            if (this.age > 40 && this.age % 10 == 0) {
+                List<PlayerEntity> alive = sw.getEntitiesByClass(PlayerEntity.class, this.getBoundingBox().expand(40.0),
+                        p -> p.isAlive() && !p.isCreative() && !p.isSpectator());
+                if (alive.isEmpty()) {
+                    noChallengerTicks += 10;
+                    if (checkWipeAndDespawn(this, sw, bossBar, "余烬典狱长", noChallengerTicks)) return;
+                } else {
+                    noChallengerTicks = 0;
+                }
+            }
+
             if (!phaseTwo && this.getHealth() <= this.getMaxHealth() * 0.5f) {
                 phaseTwo = true;
                 this.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 6000, 0));
@@ -100,6 +139,20 @@ public class RelicBossEntities {
 
             LivingEntity target = this.getTarget();
             if (target != null && this.isAlive()) {
+                // Dedicated Anti-Pillar Counter (> 2.2 blocks elevation)
+                if (--antiPillarCooldown <= 0 && target.getY() - this.getY() > 2.2 && this.squaredDistanceTo(target) < 400.0) {
+                    Vec3d horiz = new Vec3d(target.getX() - this.getX(), 0, target.getZ() - this.getZ()).normalize();
+                    this.addVelocity(horiz.x * 0.7, 0.74, horiz.z * 0.7);
+                    this.velocityModified = true;
+                    target.damage(this.getDamageSources().magic(), 9.0f);
+                    target.setOnFireFor(5);
+                    target.addVelocity(horiz.x * 1.05, 0.42, horiz.z * 1.05);
+                    target.velocityModified = true;
+                    sw.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getY() + 0.8, target.getZ(), 28, 0.6, 0.5, 0.6, 0.1);
+                    this.playSound(SoundEvents.ENTITY_BLAZE_SHOOT, 1.2f, 0.65f);
+                    antiPillarCooldown = 50;
+                }
+
                 // Telegraph Flame Wave
                 if (waveCooldown == 20) {
                     sw.spawnParticles(ParticleTypes.FLAME, this.getX(), this.getY() + 0.5, this.getZ(), 40, 3.5, 0.2, 3.5, 0.05);
@@ -116,12 +169,6 @@ public class RelicBossEntities {
                         Vec3d push = p.getPos().subtract(this.getPos()).normalize().multiply(1.1).add(0, 0.45, 0);
                         p.addVelocity(push.x, push.y, push.z);
                         p.velocityModified = true;
-                    }
-                    // Anti-pillar ranged blast if player towers above boss
-                    if (target.getY() - this.getY() > 3.2) {
-                        target.damage(this.getDamageSources().magic(), 9.0f);
-                        target.setOnFireFor(5);
-                        sw.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getY() + 1.0, target.getZ(), 20, 0.5, 0.5, 0.5, 0.1);
                     }
                     waveCooldown = phaseTwo ? 75 : 105;
                 }
@@ -157,12 +204,21 @@ public class RelicBossEntities {
                 BossBar.Color.PURPLE, BossBar.Style.NOTCHED_12);
         private boolean phaseTwo = false;
         private int skillCooldown = 80;
+        private int antiPillarCooldown = 45;
+        private int noChallengerTicks = 0;
         private Vec3d pendingStrikePos = null;
         private int strikeDelay = 0;
 
         public SovereignEntity(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
             this.experiencePoints = 300;
+            this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(AetherCoreMod.AMBER_SPELLBLADE));
+            this.equipStack(EquipmentSlot.CHEST, new ItemStack(WildsPerilMod.CINDERSTEEL_CHESTPLATE));
+            this.equipStack(EquipmentSlot.LEGS, new ItemStack(WildsPerilMod.CINDERSTEEL_LEGGINGS));
+            this.equipStack(EquipmentSlot.FEET, new ItemStack(WildsPerilMod.CINDERSTEEL_BOOTS));
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                this.setEquipmentDropChance(slot, 0.0f);
+            }
         }
 
         public static DefaultAttributeContainer.Builder createAttributes() {
@@ -209,6 +265,18 @@ public class RelicBossEntities {
             bossBar.setPercent(this.getHealth() / this.getMaxHealth());
             ServerWorld sw = (ServerWorld) this.getWorld();
 
+            // Anti-corpse-run wipe check (after initial 2s grace period)
+            if (this.age > 40 && this.age % 10 == 0) {
+                List<PlayerEntity> alive = sw.getEntitiesByClass(PlayerEntity.class, this.getBoundingBox().expand(48.0),
+                        p -> p.isAlive() && !p.isCreative() && !p.isSpectator());
+                if (alive.isEmpty()) {
+                    noChallengerTicks += 10;
+                    if (checkWipeAndDespawn(this, sw, bossBar, "灰烬苍穹主宰", noChallengerTicks)) return;
+                } else {
+                    noChallengerTicks = 0;
+                }
+            }
+
             if (!phaseTwo && this.getHealth() <= this.getMaxHealth() * 0.5f) {
                 phaseTwo = true;
                 this.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 6000, 1));
@@ -240,22 +308,30 @@ public class RelicBossEntities {
 
             LivingEntity target = this.getTarget();
             if (target != null && this.isAlive()) {
+                // Dedicated Anti-Pillar Counter: pulls elevated targets right off pillars
+                if (--antiPillarCooldown <= 0 && target.getY() - this.getY() > 2.2 && this.squaredDistanceTo(target) < 576.0) {
+                    Vec3d pull = this.getPos().subtract(target.getPos()).normalize().multiply(1.15);
+                    target.addVelocity(pull.x, 0.35, pull.z);
+                    target.velocityModified = true;
+                    target.damage(sw.getDamageSources().magic(), 8.5f);
+                    sw.spawnParticles(ParticleTypes.PORTAL, target.getX(), target.getY() + 1.0, target.getZ(), 32, 0.5, 0.5, 0.5, 0.2);
+                    this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.15f, 0.7f);
+                    antiPillarCooldown = 50;
+                }
+
                 if (--skillCooldown <= 0) {
                     int roll = this.random.nextInt(3);
                     if (roll == 0) {
-                        // Gravity Pull + Blink Strike
                         Vec3d pull = this.getPos().subtract(target.getPos()).normalize().multiply(0.95);
                         target.addVelocity(pull.x, 0.35, pull.z);
                         target.velocityModified = true;
                         sw.spawnParticles(ParticleTypes.PORTAL, target.getX(), target.getY() + 1.0, target.getZ(), 25, 0.5, 0.5, 0.5, 0.2);
                         this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.1f, 0.7f);
                     } else if (roll == 1) {
-                        // Telegraphed Void Lightning Pillar at target feet (1.2s warning!)
                         pendingStrikePos = target.getPos();
                         strikeDelay = 24;
                         this.playSound(SoundEvents.BLOCK_BEACON_AMBIENT, 1.2f, 1.4f);
                     } else {
-                        // Arcane Volley Beam
                         Vec3d start = this.getEyePos();
                         Vec3d end = target.getEyePos();
                         Vec3d step = end.subtract(start).multiply(1.0 / 16.0);

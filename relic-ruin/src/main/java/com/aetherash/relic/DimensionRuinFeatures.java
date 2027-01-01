@@ -13,6 +13,9 @@ import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class DimensionRuinFeatures {
     public static class NetherWatchtowerFeature extends Feature<DefaultFeatureConfig> {
         public NetherWatchtowerFeature() { super(DefaultFeatureConfig.CODEC); }
@@ -23,7 +26,6 @@ public class DimensionRuinFeatures {
             Random rand = ctx.getRandom();
             BlockPos origin = ctx.getOrigin();
 
-            // Scan vertically for a solid Nether floor with >= 6 air blocks above
             BlockPos base = null;
             for (int y = 36; y <= 92; y++) {
                 BlockPos cand = new BlockPos(origin.getX(), y, origin.getZ());
@@ -37,7 +39,6 @@ public class DimensionRuinFeatures {
             }
             if (base == null) return false;
 
-            // 5x5 Nether Ember Watchtower
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     world.setBlockState(base.add(dx, -1, dz), Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState(), 2);
@@ -61,12 +62,14 @@ public class DimensionRuinFeatures {
             world.setBlockState(base.add(0, 5, 0), Blocks.SOUL_LANTERN.getDefaultState(), 2);
             world.setBlockState(base.add(0, 0, 0), Blocks.CHEST.getDefaultState(), 2);
             if (world.getBlockEntity(base) instanceof ChestBlockEntity chest) {
-                chest.setStack(0, new ItemStack(AetherCoreMod.CINDERSTEEL_INGOT, 2 + rand.nextInt(3)));
-                chest.setStack(1, new ItemStack(Items.BLAZE_ROD, 2 + rand.nextInt(3)));
-                chest.setStack(2, new ItemStack(WildsPerilMod.AMBER_TONIC, 2));
-                if (rand.nextFloat() < 0.45f) chest.setStack(3, new ItemStack(AetherCoreMod.RALLY_FLARE, 2 + rand.nextInt(3)));
-                if (rand.nextFloat() < 0.28f) chest.setStack(4, new ItemStack(AetherCoreMod.NETHER_STRIDE_CHARM, 1));
-                if (rand.nextFloat() < 0.18f) chest.setStack(5, new ItemStack(Items.NETHERITE_SCRAP, 1));
+                List<ItemStack> items = new ArrayList<>();
+                items.add(new ItemStack(AetherCoreMod.CINDERSTEEL_INGOT, 2 + rand.nextInt(3)));
+                items.add(new ItemStack(Items.BLAZE_ROD, 2 + rand.nextInt(3)));
+                items.add(new ItemStack(WildsPerilMod.AMBER_TONIC, 2));
+                if (rand.nextFloat() < 0.45f) items.add(new ItemStack(AetherCoreMod.RALLY_FLARE, 2 + rand.nextInt(3)));
+                if (rand.nextFloat() < 0.28f) items.add(new ItemStack(AetherCoreMod.NETHER_STRIDE_CHARM, 1));
+                if (rand.nextFloat() < 0.18f) items.add(new ItemStack(Items.NETHERITE_SCRAP, 1));
+                RuinStructureFeature.scatterLoot(chest, items, rand);
             }
             return true;
         }
@@ -81,7 +84,6 @@ public class DimensionRuinFeatures {
             Random rand = ctx.getRandom();
             BlockPos base = ctx.getOrigin();
 
-            // Keep outer End islands only (away from main Dragon island)
             long distSq = (long) base.getX() * base.getX() + (long) base.getZ() * base.getZ();
             if (distSq < 260L * 260L || base.getY() < 48) return false;
             if (!world.getBlockState(base.down()).isOf(Blocks.END_STONE)) return false;
@@ -105,17 +107,19 @@ public class DimensionRuinFeatures {
             BlockPos chestPos = base.add(1, 0, 0);
             world.setBlockState(chestPos, Blocks.CHEST.getDefaultState(), 2);
             if (world.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
-                chest.setStack(0, new ItemStack(AetherCoreMod.VOIDGLASS_SHARD, 3 + rand.nextInt(4)));
-                chest.setStack(1, new ItemStack(Items.ENDER_PEARL, 4 + rand.nextInt(5)));
-                chest.setStack(2, new ItemStack(AetherCoreMod.AETHERIUM_INGOT, 1 + rand.nextInt(2)));
-                if (rand.nextFloat() < 0.35f) chest.setStack(3, new ItemStack(AetherCoreMod.VOID_ANCHOR_CHARM, 1));
-                if (rand.nextFloat() < 0.25f) chest.setStack(4, new ItemStack(AetherCoreMod.AETHER_CELL, 2));
+                List<ItemStack> items = new ArrayList<>();
+                items.add(new ItemStack(AetherCoreMod.VOIDGLASS_SHARD, 3 + rand.nextInt(4)));
+                items.add(new ItemStack(Items.ENDER_PEARL, 4 + rand.nextInt(5)));
+                items.add(new ItemStack(AetherCoreMod.AETHERIUM_INGOT, 1 + rand.nextInt(2)));
+                if (rand.nextFloat() < 0.35f) items.add(new ItemStack(AetherCoreMod.VOID_ANCHOR_CHARM, 1));
+                if (rand.nextFloat() < 0.25f) items.add(new ItemStack(AetherCoreMod.AETHER_CELL, 2));
+                RuinStructureFeature.scatterLoot(chest, items, rand);
             }
             return true;
         }
     }
 
-    // Underground Grotto 1: Aether Crystal Cavern (苍穹晶洞, Y = -42 ~ 12)
+    // Underground Grotto 1: Aether Crystal Cavern (苍穹晶洞, Y = -38 ~ +9)
     public static class AetherCrystalCavernFeature extends Feature<DefaultFeatureConfig> {
         public AetherCrystalCavernFeature() { super(DefaultFeatureConfig.CODEC); }
 
@@ -124,10 +128,9 @@ public class DimensionRuinFeatures {
             StructureWorldAccess world = ctx.getWorld();
             Random rand = ctx.getRandom();
             BlockPos origin = ctx.getOrigin();
-            int y = -38 + rand.nextInt(48); // Y = -38 .. +9
+            int y = -38 + rand.nextInt(48);
             BlockPos center = new BlockPos(origin.getX(), y, origin.getZ());
 
-            // Only carve inside solid underground stone/deepslate (avoid surface/ocean)
             if (!world.getBlockState(center).isSolidBlock(world, center)) return false;
             if (!world.getBlockState(center.up(5)).isSolidBlock(world, center.up(5))) return false;
 
@@ -156,24 +159,25 @@ public class DimensionRuinFeatures {
                     }
                 }
             }
-            // Central crystal lantern & explorer cache
             world.setBlockState(center.down(2), Blocks.POLISHED_DEEPSLATE.getDefaultState(), 2);
             world.setBlockState(center.up(2), AetherCoreMod.AETHER_LANTERN.getDefaultState(), 2);
             BlockPos chestPos = center.down(1);
             world.setBlockState(chestPos, Blocks.CHEST.getDefaultState(), 2);
             if (world.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
-                chest.setStack(0, new ItemStack(AetherCoreMod.AETHER_SHARD, 3 + rand.nextInt(5)));
-                chest.setStack(1, new ItemStack(AetherCoreMod.ARCANE_AMBER, 2 + rand.nextInt(4)));
-                chest.setStack(2, new ItemStack(Items.AMETHYST_SHARD, 4 + rand.nextInt(6)));
-                if (rand.nextFloat() < 0.50f) chest.setStack(3, new ItemStack(AetherCoreMod.WAYSTONE_SCROLL, 1 + rand.nextInt(2)));
-                if (rand.nextFloat() < 0.30f) chest.setStack(4, new ItemStack(AetherCoreMod.EXPLORER_LANTERN, 1));
-                if (rand.nextFloat() < 0.12f) chest.setStack(5, new ItemStack(AetherCoreMod.NEON_CAT_BELL, 1));
+                List<ItemStack> items = new ArrayList<>();
+                items.add(new ItemStack(AetherCoreMod.AETHER_SHARD, 3 + rand.nextInt(5)));
+                items.add(new ItemStack(AetherCoreMod.ARCANE_AMBER, 2 + rand.nextInt(4)));
+                items.add(new ItemStack(Items.AMETHYST_SHARD, 4 + rand.nextInt(6)));
+                if (rand.nextFloat() < 0.50f) items.add(new ItemStack(AetherCoreMod.WAYSTONE_SCROLL, 1 + rand.nextInt(2)));
+                if (rand.nextFloat() < 0.30f) items.add(new ItemStack(AetherCoreMod.EXPLORER_LANTERN, 1));
+                if (rand.nextFloat() < 0.025f) items.add(new ItemStack(AetherCoreMod.NEON_CAT_BELL, 1)); // Rare 2.5%
+                RuinStructureFeature.scatterLoot(chest, items, rand);
             }
             return true;
         }
     }
 
-    // Underground Grotto 2: Ashen Mine Vault (灰烬矿道秘窟, Y = 6 ~ 36)
+    // Underground Grotto 2: Ashen Mine Vault (灰烬矿道秘窟, Y = 6 ~ 33)
     public static class AshenMineVaultFeature extends Feature<DefaultFeatureConfig> {
         public AshenMineVaultFeature() { super(DefaultFeatureConfig.CODEC); }
 
@@ -182,7 +186,7 @@ public class DimensionRuinFeatures {
             StructureWorldAccess world = ctx.getWorld();
             Random rand = ctx.getRandom();
             BlockPos origin = ctx.getOrigin();
-            int y = 6 + rand.nextInt(28); // Y = 6 .. 33
+            int y = 6 + rand.nextInt(28);
             BlockPos base = new BlockPos(origin.getX(), y, origin.getZ());
 
             if (!world.getBlockState(base).isSolidBlock(world, base)) return false;
@@ -217,12 +221,14 @@ public class DimensionRuinFeatures {
             BlockPos chestPos = base.add(2, 0, 0);
             world.setBlockState(chestPos, Blocks.CHEST.getDefaultState(), 2);
             if (world.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
-                chest.setStack(0, new ItemStack(AetherCoreMod.TEMPERED_COPPER_INGOT, 3 + rand.nextInt(4)));
-                chest.setStack(1, new ItemStack(AetherCoreMod.ASH_IRON_INGOT, 2 + rand.nextInt(4)));
-                chest.setStack(2, new ItemStack(WildsPerilMod.BLEED_BANDAGE, 2 + rand.nextInt(3)));
-                chest.setStack(3, new ItemStack(Items.TORCH, 12 + rand.nextInt(12)));
-                if (rand.nextFloat() < 0.35f) chest.setStack(4, new ItemStack(AetherCoreMod.ASH_IRON_HAMMER, 1));
-                if (rand.nextFloat() < 0.30f) chest.setStack(5, new ItemStack(AetherCoreMod.RALLY_FLARE, 2 + rand.nextInt(3)));
+                List<ItemStack> items = new ArrayList<>();
+                items.add(new ItemStack(AetherCoreMod.TEMPERED_COPPER_INGOT, 3 + rand.nextInt(4)));
+                items.add(new ItemStack(AetherCoreMod.ASH_IRON_INGOT, 2 + rand.nextInt(4)));
+                items.add(new ItemStack(WildsPerilMod.BLEED_BANDAGE, 2 + rand.nextInt(3)));
+                items.add(new ItemStack(Items.TORCH, 12 + rand.nextInt(12)));
+                if (rand.nextFloat() < 0.35f) items.add(new ItemStack(AetherCoreMod.ASH_IRON_HAMMER, 1));
+                if (rand.nextFloat() < 0.30f) items.add(new ItemStack(AetherCoreMod.RALLY_FLARE, 2 + rand.nextInt(3)));
+                RuinStructureFeature.scatterLoot(chest, items, rand);
             }
             return true;
         }

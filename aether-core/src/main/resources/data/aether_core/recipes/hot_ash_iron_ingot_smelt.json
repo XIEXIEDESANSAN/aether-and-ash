@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "minecraft:iron_ingot"
+  },
+  "result": "aether_core:hot_ash_iron_ingot",
+  "experience": 0.35,
+  "cookingtime": 160
+}

@@ -55,5 +55,8 @@
   "block.aether_core.soul_grave": "以太灵魂石碑",
   "item.aether_core.rally_flare": "团队集结信号弹",
   "item.aether_core.void_anchor_charm": "虚空锚定护符",
-  "item.aether_core.nether_stride_charm": "余烬踏火护符"
+  "item.aether_core.nether_stride_charm": "余烬踏火护符",
+  "block.aether_core.quenching_trough": "中世纪淬火水槽",
+  "item.aether_core.hot_copper_ingot": "炽热铜坯",
+  "item.aether_core.hot_ash_iron_ingot": "炽热灰铁坯"
 }

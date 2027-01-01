@@ -55,5 +55,8 @@
   "block.aether_core.soul_grave": "Aether Soul Grave",
   "item.aether_core.rally_flare": "Rally Signal Flare",
   "item.aether_core.void_anchor_charm": "Void Anchor Charm",
-  "item.aether_core.nether_stride_charm": "Nether Stride Charm"
+  "item.aether_core.nether_stride_charm": "Nether Stride Charm",
+  "block.aether_core.quenching_trough": "Quenching Trough",
+  "item.aether_core.hot_copper_ingot": "Hot Copper Billet",
+  "item.aether_core.hot_ash_iron_ingot": "Hot Ash-Iron Billet"
 }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "water_level=0": {
+      "model": "aether_core:block/quenching_trough"
+    },
+    "water_level=1": {
+      "model": "aether_core:block/quenching_trough"
+    },
+    "water_level=2": {
+      "model": "aether_core:block/quenching_trough"
+    },
+    "water_level=3": {
+      "model": "aether_core:block/quenching_trough"
+    },
+    "water_level=4": {
+      "model": "aether_core:block/quenching_trough"
+    }
+  }
+}

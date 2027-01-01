@@ -67,43 +67,52 @@ public class FrontierGearItems {
     // 2. Ash-Iron Spear: Forward Piercing Lunge (fixed single-hit per target + brief guard)
     public static class AshIronSpearItem extends SwordItem {
         public AshIronSpearItem(Settings settings) {
-            super(AetherToolMaterials.ASH_IRON, 4, -2.5F, settings);
+            super(AetherToolMaterials.ASH_IRON, 2, -2.6F, settings);
         }
 
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
+            if (!user.getAbilities().creativeMode && user.getHungerManager().getFoodLevel() < 6) {
+                if (!world.isClient) {
+                    user.sendMessage(Text.literal("§c饱食度不足（需至少 3 格鸡腿），无法发动长矛突进！"), true);
+                }
+                return TypedActionResult.fail(stack);
+            }
             if (!world.isClient && world instanceof ServerWorld sw) {
                 Vec3d dir = user.getRotationVector();
-                user.addVelocity(dir.x * 1.15, Math.max(0.18, dir.y * 0.4 + 0.18), dir.z * 1.15);
+                user.addVelocity(dir.x * 0.92, Math.max(0.14, dir.y * 0.3 + 0.14), dir.z * 0.92);
                 user.velocityModified = true;
-                user.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 25, 0, true, false));
+                if (!user.getAbilities().creativeMode) {
+                    user.getHungerManager().setFoodLevel(Math.max(0, user.getHungerManager().getFoodLevel() - 2));
+                    user.getHungerManager().addExhaustion(2.0f);
+                }
                 Vec3d start = user.getEyePos();
                 Set<LivingEntity> alreadyHit = new HashSet<>();
-                for (int i = 1; i <= 5; i++) {
+                for (int i = 1; i <= 4; i++) {
                     Vec3d p = start.add(dir.multiply(i));
                     if (!sw.getBlockState(BlockPos.ofFloored(p)).getCollisionShape(sw, BlockPos.ofFloored(p)).isEmpty()) {
                         break;
                     }
-                    sw.spawnParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 3, 0.15, 0.15, 0.15, 0.02);
-                    for (HostileEntity mob : sw.getEntitiesByClass(HostileEntity.class, new Box(p.x - 1.0, p.y - 1.0, p.z - 1.0, p.x + 1.0, p.y + 1.0, p.z + 1.0), LivingEntity::isAlive)) {
+                    sw.spawnParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 2, 0.15, 0.15, 0.15, 0.02);
+                    for (HostileEntity mob : sw.getEntitiesByClass(HostileEntity.class, new Box(p.x - 0.9, p.y - 0.9, p.z - 0.9, p.x + 0.9, p.y + 0.9, p.z + 0.9), LivingEntity::isAlive)) {
                         if (alreadyHit.add(mob)) {
-                            mob.damage(sw.getDamageSources().playerAttack(user), 8.0f);
-                            mob.addVelocity(dir.x * 0.45, 0.2, dir.z * 0.45);
+                            mob.damage(sw.getDamageSources().playerAttack(user), 5.5f);
+                            mob.addVelocity(dir.x * 0.35, 0.15, dir.z * 0.35);
                             mob.velocityModified = true;
                         }
                     }
                 }
-                world.playSound(null, user.getBlockPos(), SoundEvents.ITEM_TRIDENT_THROW, SoundCategory.PLAYERS, 0.9f, 1.2f);
+                world.playSound(null, user.getBlockPos(), SoundEvents.ITEM_TRIDENT_THROW, SoundCategory.PLAYERS, 0.85f, 1.25f);
                 stack.damage(2, user, p -> p.sendToolBreakStatus(hand));
-                user.getItemCooldownManager().set(this, 60);
+                user.getItemCooldownManager().set(this, 90);
             }
             return TypedActionResult.success(stack);
         }
 
         @Override
         public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-            tooltip.add(Text.literal("前期突刺武器：右键突进并贯穿沿途敌人造成8点伤害，附带短暂抗性 (3秒CD)").formatted(Formatting.GRAY));
+            tooltip.add(Text.literal("前期突刺武器：右键消耗 1 格饱食度向前突进贯穿造成 5.5 伤 (4.5秒CD)").formatted(Formatting.GRAY));
         }
     }
 
