@@ -11,5 +11,6 @@ public class AetherCoreClient implements ClientModInitializer {
         AetherCodexItem.CLIENT_OPEN_SCREEN = () ->
                 MinecraftClient.getInstance().setScreen(new AetherCodexScreen());
         BlockRenderLayerMap.INSTANCE.putBlock(AetherCoreMod.AETHER_WAYSTONE, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(AetherCoreMod.SOUL_GRAVE, RenderLayer.getCutout());
     }
 }

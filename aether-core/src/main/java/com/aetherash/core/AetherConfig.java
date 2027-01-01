@@ -1,0 +1,58 @@
+package com.aetherash.core;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class AetherConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("aether-ash.json");
+    private static AetherConfig INSTANCE = new AetherConfig();
+
+    public boolean enableSoulGrave = true;
+    public boolean enableBloodMoon = true;
+    public int bloodMoonIntervalDays = 7;
+    public double bossHealthMultiplier = 1.0;
+    public double flareBuffRadius = 48.0;
+    public int flareBuffSeconds = 20;
+
+    public static AetherConfig get() {
+        return INSTANCE;
+    }
+
+    public static void load() {
+        if (Files.exists(CONFIG_PATH)) {
+            try (Reader r = Files.newBufferedReader(CONFIG_PATH)) {
+                AetherConfig loaded = GSON.fromJson(r, AetherConfig.class);
+                if (loaded != null) {
+                    if (loaded.bloodMoonIntervalDays < 1) loaded.bloodMoonIntervalDays = 7;
+                    if (loaded.bossHealthMultiplier < 0.25) loaded.bossHealthMultiplier = 0.25;
+                    if (loaded.bossHealthMultiplier > 10.0) loaded.bossHealthMultiplier = 10.0;
+                    if (loaded.flareBuffRadius < 8.0) loaded.flareBuffRadius = 8.0;
+                    if (loaded.flareBuffSeconds < 5) loaded.flareBuffSeconds = 5;
+                    INSTANCE = loaded;
+                }
+            } catch (Exception e) {
+                AetherCoreMod.LOGGER.warn("[AetherConfig] Failed to read config, using defaults: {}", e.getMessage());
+            }
+        }
+        save();
+    }
+
+    public static void save() {
+        try {
+            Files.createDirectories(CONFIG_PATH.getParent());
+            try (Writer w = Files.newBufferedWriter(CONFIG_PATH)) {
+                GSON.toJson(INSTANCE, w);
+            }
+        } catch (IOException e) {
+            AetherCoreMod.LOGGER.warn("[AetherConfig] Failed to write config: {}", e.getMessage());
+        }
+    }
+}

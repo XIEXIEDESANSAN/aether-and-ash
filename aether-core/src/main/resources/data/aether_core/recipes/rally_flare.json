@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "CPC",
+    " T "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "C": {
+      "item": "aether_core:tempered_copper_ingot"
+    },
+    "P": {
+      "item": "minecraft:gunpowder"
+    },
+    "T": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "item": "aether_core:rally_flare",
+    "count": 4
+  }
+}

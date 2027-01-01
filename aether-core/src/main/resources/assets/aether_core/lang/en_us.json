@@ -51,5 +51,7 @@
   "item.aether_core.portable_workbench": "Portable Artificer Workbench",
   "item.aether_core.aether_recall_stone": "Aether Recall Stone",
   "item.aether_core.cinder_shortbow": "Cinder Shortbow",
-  "item.aether_core.neon_cat_bell": "Neon Cat's Glowing Bell"
+  "item.aether_core.neon_cat_bell": "Neon Cat's Glowing Bell",
+  "block.aether_core.soul_grave": "Aether Soul Grave",
+  "item.aether_core.rally_flare": "Rally Signal Flare"
 }

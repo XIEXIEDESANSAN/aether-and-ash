@@ -51,5 +51,7 @@
   "item.aether_core.portable_workbench": "随身魔导工匠包",
   "item.aether_core.aether_recall_stone": "以太回城石",
   "item.aether_core.cinder_shortbow": "烬火短弓",
-  "item.aether_core.neon_cat_bell": "小氖猫的发光铃铛"
+  "item.aether_core.neon_cat_bell": "小氖猫的发光铃铛",
+  "block.aether_core.soul_grave": "以太灵魂石碑",
+  "item.aether_core.rally_flare": "团队集结信号弹"
 }

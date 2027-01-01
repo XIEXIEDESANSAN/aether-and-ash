@@ -45,6 +45,13 @@ import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.PlacedFeature;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameRules;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -77,6 +84,11 @@ public class AetherCoreMod implements ModInitializer {
             new Block(FabricBlockSettings.create().strength(3.0f, 6.0f).requiresTool().sounds(BlockSoundGroup.STONE)));
     public static final Block AETHER_WAYSTONE = registerBlock("aether_waystone",
             new AetherWaystoneBlock(FabricBlockSettings.create().strength(5.0f, 12.0f).requiresTool().nonOpaque().luminance(10).sounds(BlockSoundGroup.STONE)));
+    public static final Block SOUL_GRAVE = registerBlock("soul_grave",
+            new SoulGraveBlock(FabricBlockSettings.create().strength(4.0f, 1200.0f).nonOpaque().luminance(9).sounds(BlockSoundGroup.STONE)));
+    public static final BlockEntityType<SoulGraveBlockEntity> SOUL_GRAVE_BE = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "soul_grave"),
+            FabricBlockEntityTypeBuilder.create(SoulGraveBlockEntity::new, SOUL_GRAVE).build());
 
     // Core Materials (Early -> Mid -> Endgame)
     public static final Item AETHER_CODEX = registerItem("aether_codex", new AetherCodexItem(new FabricItemSettings().maxCount(1)));
@@ -104,6 +116,7 @@ public class AetherCoreMod implements ModInitializer {
     public static final Item WAYSTONE_SCROLL = registerItem("waystone_scroll", new AetherWaystoneBlock.WaystoneScrollItem(new FabricItemSettings().maxCount(16)));
     public static final Item AETHER_RECALL_STONE = registerItem("aether_recall_stone", new FrontierUtilityItems.AetherRecallStoneItem(new FabricItemSettings().maxDamage(9)));
     public static final Item PORTABLE_WORKBENCH = registerItem("portable_workbench", new FrontierUtilityItems.PortableWorkbenchItem(new FabricItemSettings().maxCount(1)));
+    public static final Item RALLY_FLARE = registerItem("rally_flare", new RallyFlareItem(new FabricItemSettings().maxCount(16)));
     public static final Item CINDER_SHORTBOW = registerItem("cinder_shortbow", new FrontierUtilityItems.CinderShortbowItem(new FabricItemSettings().maxDamage(420)));
     public static final Item WIND_AMBER_CHARM = registerItem("wind_amber_charm", new OffhandCharmItems.CharmItem("副手遗物：置于副手时常驻【速度 I】与【跳跃提升 I】", Formatting.YELLOW, new FabricItemSettings().maxCount(1)));
     public static final Item EMBER_HEART_CHARM = registerItem("ember_heart_charm", new OffhandCharmItems.CharmItem("副手遗物：置于副手时常驻【防火】", Formatting.GOLD, new FabricItemSettings().maxCount(1)));
@@ -148,6 +161,7 @@ public class AetherCoreMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        AetherConfig.load();
         Registry.register(Registries.ITEM_GROUP, AETHER_TAB_KEY, FabricItemGroup.builder()
                 .icon(() -> new ItemStack(AETHER_CODEX))
                 .displayName(Text.translatable("itemGroup.aether_core.main"))
@@ -182,6 +196,8 @@ public class AetherCoreMod implements ModInitializer {
                     entries.add(WAYSTONE_SCROLL);
                     entries.add(AETHER_RECALL_STONE);
                     entries.add(PORTABLE_WORKBENCH);
+                    entries.add(RALLY_FLARE);
+                    entries.add(SOUL_GRAVE);
                     entries.add(CINDER_SHORTBOW);
                     entries.add(WIND_AMBER_CHARM);
                     entries.add(EMBER_HEART_CHARM);
@@ -237,7 +253,8 @@ public class AetherCoreMod implements ModInitializer {
             BloodMoonState state = BloodMoonState.get(world);
 
             boolean isNight = timeOfDay >= 13000L && timeOfDay <= 23000L;
-            boolean isSeventhDay = day > 0 && (day % 7L == 0L);
+            int bmInterval = Math.max(1, AetherConfig.get().bloodMoonIntervalDays);
+            boolean isSeventhDay = AetherConfig.get().enableBloodMoon && day > 0 && (day % bmInterval == 0L);
 
             if (!state.isActive() && isNight && isSeventhDay && state.getLastTriggeredDay() != day) {
                 state.setActive(true);
@@ -273,6 +290,54 @@ public class AetherCoreMod implements ModInitializer {
                 hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 6000, 0, false, true));
                 hostile.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 6000, 0, false, false));
             }
+            if (entity instanceof HostileEntity hostile) {
+                double mult = AetherConfig.get().bossHealthMultiplier;
+                if (Math.abs(mult - 1.0) > 0.01 && !hostile.getCommandTags().contains("aether_hp_scaled")) {
+                    Identifier eid = Registries.ENTITY_TYPE.getId(hostile.getType());
+                    if ("relic_ruin".equals(eid.getNamespace()) && (eid.getPath().contains("knight") || eid.getPath().contains("warden") || eid.getPath().contains("sovereign"))) {
+                        var attr = hostile.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
+                        if (attr != null) {
+                            double newMax = Math.max(20.0, attr.getBaseValue() * mult);
+                            attr.setBaseValue(newMax);
+                            hostile.setHealth((float) newMax);
+                            hostile.addCommandTag("aether_hp_scaled");
+                        }
+                    }
+                }
+            }
+        });
+
+        ServerLivingEntityEvents.ALLOW_DEATH.register((entity, damageSource, damageAmount) -> {
+            if (!entity.getWorld().isClient && entity instanceof ServerPlayerEntity player && AetherConfig.get().enableSoulGrave) {
+                ServerWorld sw = player.getServerWorld();
+                if (!sw.getGameRules().getBoolean(GameRules.KEEP_INVENTORY)) {
+                    List<ItemStack> saved = new ArrayList<>();
+                    for (ItemStack s : player.getInventory().main) if (!s.isEmpty()) saved.add(s.copy());
+                    for (ItemStack s : player.getInventory().armor) if (!s.isEmpty()) saved.add(s.copy());
+                    for (ItemStack s : player.getInventory().offHand) if (!s.isEmpty()) saved.add(s.copy());
+                    if (!saved.isEmpty()) {
+                        BlockPos target = player.getBlockPos();
+                        if (target.getY() <= sw.getBottomY() + 1) {
+                            target = new BlockPos(target.getX(), sw.getBottomY() + 2, target.getZ());
+                        }
+                        for (int dy = 0; dy <= 8; dy++) {
+                            BlockPos cand = target.up(dy);
+                            if (sw.getBlockState(cand).isAir() || sw.getBlockState(cand).isReplaceable()) {
+                                target = cand;
+                                break;
+                            }
+                        }
+                        sw.setBlockState(target, SOUL_GRAVE.getDefaultState(), 3);
+                        if (sw.getBlockEntity(target) instanceof SoulGraveBlockEntity grave) {
+                            grave.setOwner(player.getUuid(), player.getName().getString());
+                            grave.storeStacks(saved);
+                            player.getInventory().clear();
+                            player.sendMessage(Text.literal("§b[以太灵魂碑] §f你的装备已安全封存在 §e(" + target.getX() + ", " + target.getY() + ", " + target.getZ() + ")§f，右键石碑一键取回！"), false);
+                        }
+                    }
+                }
+            }
+            return true;
         });
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
@@ -295,13 +360,26 @@ public class AetherCoreMod implements ModInitializer {
                         ServerWorld ow = ctx.getSource().getServer().getOverworld();
                         long day = ow.getTimeOfDay() / 24000L;
                         boolean active = BloodMoonState.get(ow).isActive();
-                        long next = ((day / 7L) + 1L) * 7L;
+                        long bmInt = Math.max(1, AetherConfig.get().bloodMoonIntervalDays);
+                        long next = ((day / bmInt) + 1L) * bmInt;
                         ctx.getSource().sendFeedback(() -> Text.literal(
                                 "§b[苍穹铁律] §f当前第 §e" + day + " §f天 | 猩红蚀月: " +
                                         (active ? "§4进行中" : "§a未激活") + " §f| 下次蚀月: 第 §c" + next + " §f夜"
                         ), false);
                         return 1;
                     }))
+                    .then(CommandManager.literal("reload")
+                            .requires(src -> src.hasPermissionLevel(2))
+                            .executes(ctx -> {
+                                AetherConfig.load();
+                                AetherConfig c = AetherConfig.get();
+                                ctx.getSource().sendFeedback(() -> Text.literal(
+                                        "§a[苍穹配置已热重载] §f灵魂碑=" + c.enableSoulGrave
+                                                + " | 血月=" + c.enableBloodMoon + "(每" + c.bloodMoonIntervalDays + "天)"
+                                                + " | Boss血量倍率=" + c.bossHealthMultiplier + "x"
+                                ), true);
+                                return 1;
+                            }))
                     .then(CommandManager.literal("bloodmoon")
                             .requires(src -> src.hasPermissionLevel(2))
                             .then(CommandManager.argument("action", StringArgumentType.word())
@@ -346,6 +424,6 @@ public class AetherCoreMod implements ModInitializer {
             }
         });
 
-        LOGGER.info("[Aether Core v5.1] Initialized successfully.");
+        LOGGER.info("[Aether Core v5.2] Initialized successfully.");
     }
 }
