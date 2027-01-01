@@ -43,6 +43,17 @@ public class AetherTechMod implements ModInitializer {
     public static BlockEntityType<AetherMagnetPedestalBlock.MagnetPedestalBlockEntity> MAGNET_BE;
     public static BlockEntityType<AetherItemConduitBlock.ItemConduitBlockEntity> ITEM_CONDUIT_BE;
     public static BlockEntityType<AetherHarvesterBlock.HarvesterBlockEntity> HARVESTER_BE;
+    public static BlockEntityType<MedievalKineticBlock.KineticBlockEntity> KINETIC_BE;
+    public static BlockEntityType<WaystoneSignpostBlock.SignpostBlockEntity> SIGNPOST_BE;
+
+    public static final Block KINETIC_WATERWHEEL = regBlock("kinetic_waterwheel",
+            new MedievalKineticBlock(true, FabricBlockSettings.create().strength(3.0f, 6.0f).sounds(BlockSoundGroup.WOOD)));
+    public static final Block WINDMILL_SAIL = regBlock("windmill_sail",
+            new MedievalKineticBlock(false, FabricBlockSettings.create().strength(3.0f, 6.0f).sounds(BlockSoundGroup.WOOD)));
+    public static final Block FRONTIER_MAILBOX = regBlock("frontier_mailbox",
+            new FrontierMailboxBlock(FabricBlockSettings.create().strength(2.5f, 5.0f).nonOpaque().sounds(BlockSoundGroup.WOOD)));
+    public static final Block WAYSTONE_SIGNPOST = regBlock("waystone_signpost",
+            new WaystoneSignpostBlock(FabricBlockSettings.create().strength(2.0f, 4.0f).nonOpaque().sounds(BlockSoundGroup.WOOD)));
 
     public static final Block AETHER_DYNAMO = regBlock("aether_dynamo",
             new TechMachineBlock(FabricBlockSettings.create().strength(4.5f, 8.0f).requiresTool().luminance(6).sounds(BlockSoundGroup.METAL),
@@ -106,6 +117,10 @@ public class AetherTechMod implements ModInitializer {
                 FabricBlockEntityTypeBuilder.create(AetherMagnetPedestalBlock.MagnetPedestalBlockEntity::new, AETHER_MAGNET_PEDESTAL).build());
         ITEM_CONDUIT_BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "aether_item_conduit"),
                 FabricBlockEntityTypeBuilder.create(AetherItemConduitBlock.ItemConduitBlockEntity::new, AETHER_ITEM_CONDUIT).build());
+        KINETIC_BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "kinetic_wheel"),
+                FabricBlockEntityTypeBuilder.create(MedievalKineticBlock.KineticBlockEntity::new, KINETIC_WATERWHEEL, WINDMILL_SAIL).build());
+        SIGNPOST_BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "waystone_signpost"),
+                FabricBlockEntityTypeBuilder.create(WaystoneSignpostBlock.SignpostBlockEntity::new, WAYSTONE_SIGNPOST).build());
         HARVESTER_BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "aether_harvester"),
                 FabricBlockEntityTypeBuilder.create(AetherHarvesterBlock.HarvesterBlockEntity::new, AETHER_HARVESTER).build());
 
@@ -130,6 +145,10 @@ public class AetherTechMod implements ModInitializer {
             entries.add(AETHER_THRUSTER_PACK);
             entries.add(ORE_SCANNER);
             entries.add(PULSE_CROSSBOW);
+            entries.add(KINETIC_WATERWHEEL);
+            entries.add(WINDMILL_SAIL);
+            entries.add(FRONTIER_MAILBOX);
+            entries.add(WAYSTONE_SIGNPOST);
         });
 
         // Thruster Pack flight boost when sneaking in midair
@@ -149,6 +168,6 @@ public class AetherTechMod implements ModInitializer {
             }
         });
 
-        LOGGER.info("[Aether Tech v5.0] Initialized successfully.");
+        LOGGER.info("[Aether Tech v6.5] Initialized successfully.");
     }
 }

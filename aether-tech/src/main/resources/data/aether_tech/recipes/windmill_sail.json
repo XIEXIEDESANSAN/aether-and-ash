@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " W ",
+    "WFW",
+    " W "
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "F": {
+      "item": "aether_core:ash_iron_ingot"
+    }
+  },
+  "result": {
+    "item": "aether_tech:windmill_sail",
+    "count": 1
+  }
+}

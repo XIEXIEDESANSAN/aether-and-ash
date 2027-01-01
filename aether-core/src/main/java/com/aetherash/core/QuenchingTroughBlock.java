@@ -3,6 +3,8 @@ package com.aetherash.core;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -91,5 +93,32 @@ public class QuenchingTroughBlock extends Block {
             player.sendMessage(Text.literal("§b[淬火水槽] §f水量: §e" + level + "/4 §7| 熔炉烧制铜锭/铁锭得炽热坯料，右键水槽即可淬火（潜行可批量）"), true);
         }
         return ActionResult.SUCCESS;
+    }
+
+    @Override
+    public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
+        if (world.isClient || !(world instanceof ServerWorld sw)) return;
+        int level = state.get(WATER_LEVEL);
+        if (level <= 0 || !(entity instanceof ItemEntity itemEntity)) return;
+        ItemStack stack = itemEntity.getStack();
+        boolean isCu = stack.isOf(AetherCoreMod.HOT_COPPER_INGOT);
+        boolean isFe = stack.isOf(AetherCoreMod.HOT_ASH_IRON_INGOT);
+        if (!isCu && !isFe) return;
+
+        int batch = Math.min(stack.getCount(), level);
+        ItemStack result = new ItemStack(isCu ? AetherCoreMod.TEMPERED_COPPER_INGOT : AetherCoreMod.ASH_IRON_INGOT, batch);
+        stack.decrement(batch);
+        if (stack.isEmpty()) {
+            itemEntity.discard();
+        } else {
+            itemEntity.setStack(stack);
+        }
+        ItemEntity outEntity = new ItemEntity(sw, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, result);
+        outEntity.setVelocity(0, 0.22, 0);
+        sw.spawnEntity(outEntity);
+        sw.setBlockState(pos, state.with(WATER_LEVEL, Math.max(0, level - batch)), 3);
+        sw.playSound(null, pos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.8f, 1.2f);
+        sw.spawnParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, 8 + batch * 2, 0.2, 0.2, 0.2, 0.04);
+        sw.spawnParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.75, pos.getZ() + 0.5, 6, 0.2, 0.1, 0.2, 0.04);
     }
 }

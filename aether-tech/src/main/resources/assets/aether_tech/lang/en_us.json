@@ -19,5 +19,9 @@
   "block.aether_tech.aether_xp_obelisk": "Aether XP Obelisk",
   "block.aether_tech.aether_magnet_pedestal": "Aether Magnet Collector",
   "block.aether_tech.aether_item_conduit": "Aether Item Conduit",
-  "block.aether_tech.aether_harvester": "Aether Auto Harvester"
+  "block.aether_tech.aether_harvester": "Aether Auto Harvester",
+  "block.aether_tech.kinetic_waterwheel": "Medieval Waterwheel",
+  "block.aether_tech.windmill_sail": "Medieval Windmill Hub",
+  "block.aether_tech.frontier_mailbox": "Frontier Mailbox",
+  "block.aether_tech.waystone_signpost": "Frontier Signpost"
 }

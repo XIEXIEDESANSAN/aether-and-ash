@@ -19,5 +19,9 @@
   "block.aether_tech.aether_xp_obelisk": "苍穹经验塔",
   "block.aether_tech.aether_magnet_pedestal": "以太磁吸收集塔",
   "block.aether_tech.aether_item_conduit": "魔导物品导管",
-  "block.aether_tech.aether_harvester": "自动农田收割塔"
+  "block.aether_tech.aether_harvester": "自动农田收割塔",
+  "block.aether_tech.kinetic_waterwheel": "中世纪水车",
+  "block.aether_tech.windmill_sail": "中世纪风车轴",
+  "block.aether_tech.frontier_mailbox": "群服驿站邮筒",
+  "block.aether_tech.waystone_signpost": "边境路标"
 }

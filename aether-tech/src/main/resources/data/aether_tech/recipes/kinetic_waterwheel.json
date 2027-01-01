@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "PCP",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "C": {
+      "item": "aether_core:tempered_copper_ingot"
+    }
+  },
+  "result": {
+    "item": "aether_tech:kinetic_waterwheel",
+    "count": 1
+  }
+}
