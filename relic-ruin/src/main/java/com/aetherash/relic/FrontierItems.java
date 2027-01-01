@@ -47,7 +47,7 @@ public class FrontierItems {
                     sp.teleport(frontier, 0.5, topY + 0.5, 0.5, sp.getYaw(), sp.getPitch());
                     sp.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 100, 1));
                     frontier.playSound(null, land, SoundEvents.BLOCK_PORTAL_TRAVEL, SoundCategory.PLAYERS, 0.7f, 1.15f);
-                    sp.sendMessage(Text.literal("§5[灰烬边疆] §f你踏入了固定边界 (±640) 的黑暗森林沙盘维度！使用【边疆战局沙盘图】可查看实时阵营态势。"), false);
+                    sp.sendMessage(Text.literal("§5[灰烬边疆] §f你踏入了固定边界 (±640) 的四大种族黑暗森林沙盘维度！"), false);
                 }
                 sp.getItemCooldownManager().set(this, 160);
                 return TypedActionResult.success(stack);
@@ -57,7 +57,7 @@ public class FrontierItems {
 
         @Override
         public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-            tooltip.add(Text.literal("§5右键：§f往返【主世界】与【灰烬边疆】(±640固定沙盘维度)"));
+            tooltip.add(Text.literal("§5右键：§f往返【主世界】与【灰烬边疆】(±640四族沙盘维度)"));
         }
     }
 
@@ -68,25 +68,35 @@ public class FrontierItems {
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
             if (!world.isClient && world instanceof ServerWorld sw && user instanceof ServerPlayerEntity sp) {
-                FrontierSandboxState st = FrontierSandboxState.get(sw);
-                int resPct = Math.round((st.worldResourcesLeft / Math.max(1.0f, st.maxWorldResources)) * 100f);
-                String hAct = DarkForestBrain.ACTION_NAMES[Math.max(0, Math.min(5, st.humanFrontier.lastAction))];
-                String aAct = DarkForestBrain.ACTION_NAMES[Math.max(0, Math.min(5, st.ashClan.lastAction))];
-                String relStr = st.relationHumanAsh > 0.45f ? "§a同盟" : (st.relationHumanAsh < -0.4f ? "§c交战" : "§e僵持");
-                sp.sendMessage(Text.literal("§6=== 灰烬边疆战局沙盘 (第 " + st.simDay + " 日) ==="), false);
-                sp.sendMessage(Text.literal("§7世界有限矿脉剩余: §b" + resPct + "% §7| 双族外交: " + relStr + " §7| T4演化反制: §d[" + st.getDominantCounterTag() + "]"), false);
-                sp.sendMessage(Text.literal(String.format("§b人类边境领 §fT%d | 兵力 %.0f | 科技 %.1f | 策略: §e%s",
-                        st.humanFrontier.getEvolutionTier(), st.humanFrontier.army, st.humanFrontier.tech, hAct)), false);
-                sp.sendMessage(Text.literal(String.format("§c灰烬氏族 §fT%d | 兵力 %.0f | 科技 %.1f | 策略: §e%s",
-                        st.ashClan.getEvolutionTier(), st.ashClan.army, st.ashClan.tech, aAct)), false);
+                sendWarMapReport(sp, FrontierSandboxState.get(sw));
                 return TypedActionResult.success(stack);
             }
             return TypedActionResult.success(stack, world.isClient());
         }
 
+        public static void sendWarMapReport(ServerPlayerEntity sp, FrontierSandboxState st) {
+            int resPct = Math.round((st.worldResourcesLeft / Math.max(1.0f, st.maxWorldResources)) * 100f);
+            sp.sendMessage(Text.literal("§6=== 灰烬边疆四族沙盘 (第 " + st.simDay + " 日) ==="), false);
+            sp.sendMessage(Text.literal("§7世界矿脉剩余: §b" + resPct + "% §7| T4演化反制: §d[" + st.getDominantCounterTag()
+                    + "] §7| 待建方块队列: §f" + StrongholdBuildQueue.pendingCount()), false);
+            for (FrontierSandboxState.FactionData f : st.factions) {
+                String act = DarkForestBrain.ACTION_NAMES[Math.max(0, Math.min(5, f.lastAction))];
+                sp.sendMessage(Text.literal(String.format("%s%s §fT%d | 兵%.0f 科%.1f 声望%d | 策略: §e%s",
+                        f.colorCode, f.displayName, f.getEvolutionTier(), f.army, f.tech, f.playerReputation, act)), false);
+            }
+            String dip1 = "§7人-矮:" + FrontierSandboxState.formatDiplomaticTier(st.getRelation(0, 1))
+                    + " §7| 人-精:" + FrontierSandboxState.formatDiplomaticTier(st.getRelation(0, 2))
+                    + " §7| 人-灰:" + FrontierSandboxState.formatDiplomaticTier(st.getRelation(0, 3));
+            String dip2 = "§7矮-精:" + FrontierSandboxState.formatDiplomaticTier(st.getRelation(1, 2))
+                    + " §7| 矮-灰:" + FrontierSandboxState.formatDiplomaticTier(st.getRelation(1, 3))
+                    + " §7| 精-灰:" + FrontierSandboxState.formatDiplomaticTier(st.getRelation(2, 3));
+            sp.sendMessage(Text.literal(dip1), false);
+            sp.sendMessage(Text.literal(dip2), false);
+        }
+
         @Override
         public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-            tooltip.add(Text.literal("§e右键：§f查看灰烬边疆有限资源储量、黑暗森林 AI 策略与 T4 演化反制方向"));
+            tooltip.add(Text.literal("§e右键：§f查看四族兵力、五档动态外交、声望与黑暗森林策略"));
         }
     }
 }

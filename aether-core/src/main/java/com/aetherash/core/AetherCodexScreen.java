@@ -18,16 +18,18 @@ public class AetherCodexScreen extends Screen {
     private int page = lastPage;
 
     private static final String[] TITLES = {
-            "《苍穹秘典》图文目录 (v6.1.0)",
+            "《苍穹秘典》图文目录 (v7.2.0)",
             "一、中世纪熔炉与淬火锻造",
             "二、全材料获取途径图鉴 (JEI补全)",
             "三、稀有遗物与彩蛋获取途径",
-            "四、联机基建：灵魂碑、传送碑与信号弹",
-            "五、轻工业自动化与物流产线",
-            "六、符文祭坛全 8 种仪式配方",
+            "四、联机基建：灵魂碑、传送碑与邮箱",
+            "五、轻工坊水车/风车与Create软适配",
+            "六、魔导法杖编排、符文解密与祭坛",
             "七、三维度地标、地下洞穴与分级NPC",
             "八、三大Boss攻略与防逃课机制",
-            "九、开服热重载配置与实用指令"
+            "九、开服热重载配置与实用指令",
+            "十、灰烬边疆：四大种族与动态外交",
+            "十一、世界观残页：苍穹裂隙大灾变"
     };
 
     private static final String[] ICON_IDS = {
@@ -36,11 +38,13 @@ public class AetherCodexScreen extends Screen {
             "aether_core:aether_shard",
             "aether_core:neon_cat_bell",
             "aether_core:soul_grave",
-            "aether_tech:aether_item_conduit",
+            "aether_tech:kinetic_waterwheel",
             "arcane_forge:runic_altar",
-            "relic_ruin:ancient_ruin_brick",
+            "relic_ruin:ruin_stone_bricks",
             "relic_ruin:ashen_greatsword",
-            "aether_core:frontier_compass"
+            "aether_core:frontier_compass",
+            "relic_ruin:frontier_war_map",
+            "relic_ruin:frontier_rift_key"
     };
 
     private static final String[][] PAGES = {
@@ -50,7 +54,7 @@ public class AetherCodexScreen extends Screen {
                     "1. 将原版【铜锭】或【铁锭】放进熔炉 / 高炉烧制：",
                     "   • 铜锭 -> 【炽热铜坯】   • 铁锭 -> 【炽热灰铁坯】",
                     "2. 合成【淬火水槽】(石砖+铁锭+铁桶) 并用水桶注满 (4/4)，",
-                    "   或直接找一口装水的原版【炼药锅】。",
+                    "   也可把炽热坯料直接丢进水槽触发自动淬火（适配漏斗产线）。",
                     "3. 手持炽热坯料右键水槽（潜行可批量淬火），伴随蒸汽",
                     "   锻出【淬火铜锭】或【灰铁锭】！"
             },
@@ -72,69 +76,84 @@ public class AetherCodexScreen extends Screen {
                     "  或将流浪工匠交易升至【Lv4 大师】后解锁限量兑换！"
             },
             {
-                    "【多人开荒四大护航基建】",
-                    "• [以太灵魂石碑]：未开死亡不掉落时自动封存全部装备并报坐标，",
-                    "  抗爆1200，本人或队友右键一键取回，绝不掉岩浆！",
-                    "• [团队集结信号弹]：右键拉出34格高空光柱广播坐标+团队抗性加速。",
-                    "• [以太传送碑 + 回城石]：绑定锚点随时回城，修补台可充能。",
-                    "• [苍穹经验塔 & 战地营火]：存经验防掉级；营火6格回血清Debuff。"
+                    "【多人开荒护航基建与生活设施】",
+                    "• [以太灵魂石碑]：自动封存死亡装备并报坐标，抗爆1200，",
+                    "  本人或队友右键一键取回，绝不掉岩浆！",
+                    "• [边境木质邮箱 & 路标]：多人服跨城投递物品；路标指向据点。",
+                    "• [团队集结信号弹]：右键拉出34格光柱广播坐标+团队抗性加速。",
+                    "• [以太传送碑 + 回城石]：绑定锚点随时回城，修补台可充能。"
             },
             {
-                    "【轻工业半自动产线（低开销不卡服）】",
-                    "• [苍穹发电机 + 能量导管]：40 tick 拓扑缓存供电网络。",
-                    "• [魔导粉碎机]：通电双倍粉碎铁/金/铜/苍穹粗矿。",
-                    "• [魔导合金熔炉]：高速冶炼余烬钢、符文黄铜、苍穹合金。",
-                    "• [魔导物品导管]：定向抽取后方容器送入前方（每秒4个）。",
-                    "• [自动农田收割塔]：通电自动收割7x7成熟作物并补种进箱。",
-                    "• [以太磁吸收集塔 & 自动炮台]：吸10格掉落物；防穿墙守家。"
+                    "【中世纪轻工坊 & Create 机械动力软适配】",
+                    "• [中世纪水车]：贴近流动水自动给附近淬火槽补水并加速熔炉。",
+                    "• [高空风车帆]：置于 Y>=72 露天高处提供稳定动能加速周围工坊。",
+                    "• [魔导粉碎机/合金熔炉/物品导管]：低开销半自动矿石与农田产线。",
+                    "• [Create 软联动]：装有机械动力时自动启用鼓风机洗涤/注液器",
+                    "  批量淬火与辊压锻造配方；未安装 Create 时零依赖无报错。"
             },
             {
-                    "【符文祭坛：周围2~3格摆4根魔力柱，空手右键启动】",
-                    "1. 琥珀魔剑：灰铁剑 + 2秘法琥珀 + 2苍穹碎晶",
-                    "2. 魔导权杖：烈焰棒 + 2苍穹魔尘 + 2秘法琥珀",
-                    "3. 引力奇点法杖：魔导权杖 + 2虚空晶碎 + 2苍穹聚能晶核",
-                    "4. 时隙闪现遗物：末影珍珠 + 2虚空晶碎 + 2苍穹碎晶",
-                    "5. 苍穹结界图腾：不死图腾 + 2苍穹合金锭 + 2符文触媒",
-                    "6. 唤雷风暴法杖：魔导权杖 + 2淬火铜锭 + 2苍穹碎晶"
+                    "【双轨魔导法术 & 符文祭坛仪式】",
+                    "• 6大法术与3类Noita修饰符(双重/加速/余烬触发，限1层嵌套)。",
+                    "• 右键未学会卷轴打开【5x5符文连线解密】(+35%领悟度)，",
+                    "  也可直接插入铁木/灰铁/苍穹法杖实战借杖顿悟(+5%/次)！",
+                    "• 符文祭坛(围4魔力柱空手右键)：琥珀魔剑、魔导权杖、",
+                    "  引力奇点法杖、时隙闪现遗物、苍穹结界图腾、唤雷风暴法杖。"
             },
             {
-                    "【三维度15种地标 & 分级解锁NPC】",
-                    "• 主世界野外：精简频率，避开村庄生成，以荒野前哨、酒馆、",
-                    "  悬赏广场、古墓与废弃聚落为主；地下含【苍穹晶洞】与【灰烬矿窟】。",
+                    "【三维度地标 & 分级解锁武装NPC】",
+                    "• 主世界：荒野前哨、酒馆、悬赏广场、古墓与地下苍穹晶洞/灰烬矿窟。",
                     "• 下界/末地：下界【余烬哨塔】、末地外岛【虚空星辉方尖碑】。",
-                    "• 3位武装NPC（工匠/斥候/学者）改为【Lv1新手->Lv4大师】分级解锁：",
-                    "  多交易积累经验即可升级解锁高阶装备、遗物与彩蛋！"
+                    "• 3位武装NPC（工匠/斥候/学者）采用【Lv1新手->Lv4大师】解锁：",
+                    "  多交易积累经验可逐步解锁高阶魔导卷轴、跨维遗物与限定彩蛋！"
             },
             {
-                    "【三大Boss：暮色式守卫 + 防搭高反制】",
-                    "• [荒野焦炎骑士]：守卫古墓祭坛，靠近12格苏醒；全副重甲。",
-                    "• [余烬典狱长]：持【余烬之心】右键苍穹征召祭坛召唤。",
-                    "• [灰烬苍穹主宰]：持【苍穹王冠】右键征召祭坛召唤终局Boss。",
-                    "• 注意：三大Boss均具备【防搭高跃击与高空火球/冲击波反制】，",
-                    "  强行搭3格方块逃课会被震落或直接遭Boss跃上高台斩击！"
+                    "【三大Boss：旧纪元遗骸与防逃课机制】",
+                    "• [荒野焦炎骑士]：旧纪元火葬骑士团遗骸，靠近古墓祭坛12格苏醒。",
+                    "• [余烬典狱长]：熔炉裂谷看守者，持【余烬之心】右键征召祭坛召唤。",
+                    "• [灰烬苍穹主宰]：崩塌苍穹网络的残响，持【苍穹王冠】召唤终局Boss。",
+                    "• 警告：三大Boss均具备防搭高跃击与Boss领域边界锁死机制，",
+                    "  强行搭方块或闪现逃课会被震落或直接遭跃击斩杀！"
             },
             {
-                    "【开服配置与实用指令（数据结构已冻结）】",
-                    "• config/aether-ash.json：支持调灵魂碑开关、血月间隔与守夜人数、",
-                    "  Boss血量倍率(0.25~10.0x)、信号弹鼓舞半径与时长。",
-                    "• /aether reload：管理员热重载配置，无需重启服务器！",
-                    "• /aether perf：实时查看服务端 TPS / MSPT / 区块数 / JVM内存。",
-                    "• /aether status：查看当前天数与下次猩红蚀月夜。"
+                    "【开服细粒度配置与实用指令】",
+                    "• config/aether-ash.json：支持热调灵魂碑、血月、Boss血量倍率、",
+                    "  主世界战力系数、AI演化速度、沙盘日结周期与外交频率。",
+                    "• /aether reload | /aether perf | /aether status",
+                    "• /frontier status | /frontier supply <human|dwarf|elf|ash>",
+                    "• /frontier skirmish [1-4] [all] | /frontier exportmap"
+            },
+            {
+                    "【灰烬边疆 (±640) 四大种族与五档外交】",
+                    "• 持【边疆裂隙之钥】往返固定沙盘维度；持【边疆战局沙盘图】查态势。",
+                    "• 四族：人类边境领(均衡阵线)、深炉矮人(重甲破城工兵)、",
+                    "  星林精灵(魔导游击结界)、灰烬氏族(高压掠夺突袭)。",
+                    "• 五档外交：全面开战↔边境摩擦↔中立↔通商↔同盟(含抗霸同盟)。",
+                    "• T1~T4小队支持残血后撤、搭45秒自动风化脚手架登城与玩家反制！"
+            },
+            {
+                    "【世界观残页：苍穹裂隙大灾变】",
+                    "• 纪元初，先民铸就横跨天际的【苍穹魔导网络】，引星辉入炉、",
+                    "  以秘法琥珀驱动工坊，却在过度抽取世界有限矿脉时引发裂隙崩塌。",
+                    "• 灾变撕裂了核心大陆——主世界退化为荒野孤村与失落古墓；",
+                    "  而残存的核心战区被灰烬迷雾封锁，化作资源有限的【灰烬边疆】。",
+                    "• 四大种族至今在迷雾中猜疑、结盟或先发打击——",
+                    "  你的每一箱补给与每一场介入，都将改写边疆的最终纪元。"
             }
     };
 
-    // Illustrated icon rows for pages 1..3 (rowIndex -> itemId)
     private static final String[][] PAGE_SIDE_ICONS = {
             {},
             {"aether_core:hot_copper_ingot", "aether_core:hot_ash_iron_ingot", "aether_core:quenching_trough", "aether_core:tempered_copper_ingot", "aether_core:ash_iron_ingot"},
             {"aether_core:aether_shard", "aether_core:arcane_amber", "aether_core:aetherium_ore", "aether_core:crimson_shard", "aether_core:voidglass_shard"},
             {"aether_core:wind_amber_charm", "aether_core:nether_stride_charm", "aether_core:void_anchor_charm", "aether_core:neon_cat_bell"},
-            {"aether_core:soul_grave", "aether_core:rally_flare", "aether_core:aether_waystone", "aether_tech:aether_xp_obelisk"},
-            {"aether_tech:aether_dynamo", "aether_tech:arcane_crusher", "aether_tech:aether_item_conduit", "aether_tech:aether_harvester", "aether_tech:aether_magnet_pedestal"},
-            {"arcane_forge:runic_altar", "aether_core:amber_spellblade", "arcane_forge:arcane_wand", "arcane_forge:storm_caller_staff"},
+            {"aether_core:soul_grave", "aether_tech:frontier_mailbox", "aether_core:rally_flare", "aether_core:aether_waystone"},
+            {"aether_tech:kinetic_waterwheel", "aether_tech:windmill_sail", "aether_tech:arcane_crusher", "aether_tech:aether_item_conduit"},
+            {"arcane_forge:ironwood_wand", "arcane_forge:aether_archwand", "arcane_forge:runic_altar", "arcane_forge:storm_caller_staff"},
             {"aether_core:frontier_compass", "aether_core:aether_lantern", "aether_core:ash_iron_spear"},
             {"relic_ruin:ashen_greatsword", "relic_ruin:cinder_heart", "relic_ruin:aether_crown", "relic_ruin:aetherblade"},
-            {"aether_core:aether_codex", "aether_core:portable_workbench"}
+            {"aether_core:aether_codex", "aether_core:portable_workbench"},
+            {"relic_ruin:frontier_rift_key", "relic_ruin:frontier_war_map", "relic_ruin:temp_scaffold"},
+            {"relic_ruin:ashen_knight_trophy", "relic_ruin:cinder_warden_trophy", "relic_ruin:sovereign_trophy"}
     };
 
     public AetherCodexScreen() {
@@ -161,22 +180,22 @@ public class AetherCodexScreen extends Screen {
         int cy = this.height / 2;
 
         if (page == 0) {
-            // Interactive clickable grid of 9 chapters!
+            // Interactive clickable grid of 11 chapters (2 cols x 6 rows)
             int startX = cx - 178;
-            int startY = cy - 78;
+            int startY = cy - 82;
             for (int i = 1; i < TITLES.length; i++) {
                 int idx = i - 1;
                 int col = idx % 2;
                 int row = idx / 2;
                 int bx = startX + col * 180;
-                int by = startY + row * 28;
+                int by = startY + row * 24;
                 final int targetPage = i;
                 String shortLabel = TITLES[i].length() > 14 ? TITLES[i].substring(0, 14) : TITLES[i];
                 this.addDrawableChild(ButtonWidget.builder(Text.literal("   " + shortLabel), b -> goToPage(targetPage))
-                        .dimensions(bx, by, 174, 22).build());
+                        .dimensions(bx, by, 174, 20).build());
             }
             this.addDrawableChild(ButtonWidget.builder(Text.literal("关闭"), b -> this.close())
-                    .dimensions(cx - 35, cy + 86, 70, 20).build());
+                    .dimensions(cx - 35, cy + 88, 70, 20).build());
         } else {
             this.addDrawableChild(ButtonWidget.builder(Text.literal("< 上一章"), b -> {
                 if (page > 0) goToPage(page - 1);
@@ -207,7 +226,6 @@ public class AetherCodexScreen extends Screen {
         context.fill(left - 2, top - 2, right + 2, bottom + 2, 0xFFCEA24A);
         context.fill(left, top, right, bottom, 0xF0181622);
 
-        // Header icon + title
         context.drawItem(stackOf(ICON_IDS[page]), left + 10, top + 6);
         context.drawCenteredTextWithShadow(this.textRenderer,
                 "§6§l" + TITLES[page] + (page > 0 ? " §7(" + page + "/" + (TITLES.length - 1) + ")" : ""),
@@ -217,25 +235,23 @@ public class AetherCodexScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
 
         if (page == 0) {
-            // Draw item icons on top of each chapter button
             int startX = cx - 178;
-            int startY = cy - 78;
+            int startY = cy - 82;
             for (int i = 1; i < TITLES.length; i++) {
                 int idx = i - 1;
                 int col = idx % 2;
                 int row = idx / 2;
                 int ix = startX + col * 180 + 3;
-                int iy = startY + row * 28 + 3;
+                int iy = startY + row * 24 + 2;
                 context.drawItem(stackOf(ICON_IDS[i]), ix, iy);
             }
-            context.drawCenteredTextWithShadow(this.textRenderer, "§7点击任意章节按钮直接跳转 · 关闭后自动记忆当前页码", cx, cy + 68, 0xAAAACC);
+            context.drawCenteredTextWithShadow(this.textRenderer, "§7点击任意章节直接跳转 · 已收录魔法/轻工坊/四族外交与世界观残页", cx, cy + 72, 0xAAAACC);
         } else {
             int y = top + 34;
             for (String line : PAGES[page]) {
                 context.drawTextWithShadow(this.textRenderer, line, left + 12, y, 0xE6E6F0);
                 y += 14;
             }
-            // Draw visual item strip at bottom of content box
             String[] icons = PAGE_SIDE_ICONS[page];
             if (icons.length > 0) {
                 int stripY = cy + 56;

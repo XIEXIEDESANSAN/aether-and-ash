@@ -1,5 +1,6 @@
 package com.aetherash.relic;
 
+import com.aetherash.core.AetherConfig;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Blocks;
@@ -20,28 +21,49 @@ public class FrontierDimensionManager {
             RegistryKeys.WORLD, new Identifier(RelicRuinMod.MOD_ID, "ashen_frontier"));
     public static final int BORDER_RADIUS = 640; // Fixed 1280x1280 bounded theater!
 
+    // 4 Racial Stronghold Quadrant Centers inside Ashen Frontier
+    public static final int[][] STRONGHOLD_COORDS = {
+            {-240, -240}, // 0: Human Frontier (NW)
+            { 240, -240}, // 1: Deepforge Dwarves (NE)
+            {-240,  240}, // 2: Starwood Elves (SW)
+            { 240,  240}  // 3: Ash Clan (SE)
+    };
+
     public static void registerEvents() {
-        // Track player combat habits for T4 AI counter-adaptation
+        // Track player combat habits for T4 AI counter-adaptation + reputation penalty on kill
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity.getWorld().isClient || !(entity.getWorld() instanceof ServerWorld sw)) return;
-            if (source.getAttacker() instanceof ServerPlayerEntity sp && entity instanceof TacticalSquadEntity) {
+            if (source.getAttacker() instanceof ServerPlayerEntity sp && entity instanceof TacticalSquadEntity squad) {
                 FrontierSandboxState st = FrontierSandboxState.get(sw);
                 if (source.isIndirect()) st.rangedKills++;
                 else if (sp.getY() - entity.getY() >= 2.2) st.highGroundKills++;
                 else st.meleeKills++;
+
+                int fIdx = squad.getFactionIndex();
+                st.factions[fIdx].playerReputation = Math.max(-100, st.factions[fIdx].playerReputation - 4);
+                // Killing a faction's enemy improves reputation with their hostile rivals slightly
+                for (int other = 0; other < 4; other++) {
+                    if (other != fIdx && st.areHostile(fIdx, other)) {
+                        st.factions[other].playerReputation = Math.min(100, st.factions[other].playerReputation + 2);
+                    }
+                }
                 st.markDirty();
             }
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            // Tick-sliced stronghold materialization (max 16 blocks/tick, zero lag)
+            StrongholdBuildQueue.tick();
+
             ServerWorld frontier = server.getWorld(ASHEN_FRONTIER_KEY);
             if (frontier == null) return;
 
-            // 1. Daily Dark Forest Macro Simulation (zero-entity-cost pure math!)
+            // 1. Daily Dark Forest Macro Simulation (configurable interval in aether-ash.json)
             if (server.getTicks() % 200 == 0) {
                 FrontierSandboxState st = FrontierSandboxState.get(frontier);
+                int intervalDays = Math.max(1, AetherConfig.get().frontierSimIntervalDays);
                 long curDay = frontier.getTimeOfDay() / 24000L;
-                if (curDay > st.lastSimWorldDay) {
+                if (curDay >= st.lastSimWorldDay + intervalDays) {
                     st.lastSimWorldDay = curDay;
                     String news = st.runDailyDarkForestTick();
                     if (!news.isEmpty()) {
@@ -52,8 +74,9 @@ public class FrontierDimensionManager {
                 }
             }
 
-            // 2. Enforce Fixed +-640 Ash Mist Boundary + Local Squad Materialization
+            // 2. Enforce Fixed +-640 Ash Mist Boundary + Trigger Stronghold Materialization
             if (server.getTicks() % 20 == 0) {
+                FrontierSandboxState st = FrontierSandboxState.get(frontier);
                 for (ServerPlayerEntity p : frontier.getPlayers()) {
                     double x = p.getX(), z = p.getZ();
                     if (Math.abs(x) > BORDER_RADIUS || Math.abs(z) > BORDER_RADIUS) {
@@ -63,28 +86,43 @@ public class FrontierDimensionManager {
                         frontier.spawnParticles(ParticleTypes.LARGE_SMOKE, cx, p.getY() + 1.0, cz, 18, 1.0, 1.0, 1.0, 0.03);
                         p.sendMessage(Text.literal("§8[灰烬迷雾] §7已抵达灰烬边疆边界 (±" + BORDER_RADIUS + ")，前方迷雾不可穿越。"), true);
                     }
+
+                    // Check proximity to each of the 4 racial stronghold centers
+                    if (AetherConfig.get().enableStrongholdBuildQueue) {
+                        for (int f = 0; f < 4; f++) {
+                            int bit = 1 << f;
+                            if ((st.builtStrongholdMask & bit) != 0) continue;
+                            int sx = STRONGHOLD_COORDS[f][0];
+                            int sz = STRONGHOLD_COORDS[f][1];
+                            if (p.squaredDistanceTo(sx, p.getY(), sz) < 110.0 * 110.0) {
+                                int sy = Math.max(64, frontier.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, sx, sz));
+                                StrongholdBuildQueue.queueStronghold(frontier, new BlockPos(sx, sy, sz), f);
+                                st.builtStrongholdMask |= bit;
+                                st.markDirty();
+                                p.sendMessage(Text.literal("§6[据点实体化] §f前方正在分帧构筑 " + st.factions[f].colorCode
+                                        + st.factions[f].displayName + " §f前线哨堡 (" + sx + ", " + sz + ")！"), false);
+                            }
+                        }
+                    }
                 }
             }
 
-            // 3. Controlled micro squad spawning near Central Rift Highland (0, 0) when players are present
+            // 3. Controlled micro squad spawning by quadrant when players are present
             if (server.getTicks() % 400 == 0 && !frontier.getPlayers().isEmpty()) {
                 FrontierSandboxState st = FrontierSandboxState.get(frontier);
                 for (ServerPlayerEntity p : frontier.getPlayers()) {
                     int nearbySquad = frontier.getEntitiesByClass(TacticalSquadEntity.class,
                             new Box(p.getBlockPos()).expand(48.0), e -> e.isAlive()).size();
-                    if (nearbySquad < 3 && p.getBlockPos().getSquaredDistance(0, p.getY(), 0) < 350 * 350) {
+                    if (nearbySquad < 4 && p.getBlockPos().getSquaredDistance(0, p.getY(), 0) < 420 * 420) {
                         int sx = p.getBlockX() + (frontier.random.nextBoolean() ? 22 : -22);
                         int sz = p.getBlockZ() + (frontier.random.nextBoolean() ? 22 : -22);
                         int sy = frontier.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, sx, sz);
                         if (sy > frontier.getBottomY() + 5) {
-                            boolean spawnAsh = p.getX() >= 0;
-                            TacticalSquadEntity unit = spawnAsh
-                                    ? RelicRuinMod.ASH_RAIDER.create(frontier)
-                                    : RelicRuinMod.FRONTIER_VANGUARD.create(frontier);
+                            int fIdx = quadrantFaction(sx, sz);
+                            TacticalSquadEntity unit = createSquadForFaction(frontier, fIdx);
                             if (unit != null) {
                                 unit.refreshPositionAndAngles(sx + 0.5, sy, sz + 0.5, 0, 0);
-                                int tier = spawnAsh ? st.ashClan.getEvolutionTier() : st.humanFrontier.getEvolutionTier();
-                                unit.configureTier(tier, st.getDominantCounterTag(), !spawnAsh);
+                                unit.configureFactionTier(st.factions[fIdx].getEvolutionTier(), st.getDominantCounterTag());
                                 frontier.spawnEntity(unit);
                             }
                         }
@@ -92,6 +130,22 @@ public class FrontierDimensionManager {
                 }
             }
         });
+    }
+
+    public static int quadrantFaction(int x, int z) {
+        if (x < 0 && z < 0) return FrontierSandboxState.IDX_HUMAN;
+        if (x >= 0 && z < 0) return FrontierSandboxState.IDX_DWARF;
+        if (x < 0 && z >= 0) return FrontierSandboxState.IDX_ELF;
+        return FrontierSandboxState.IDX_ASH;
+    }
+
+    public static TacticalSquadEntity createSquadForFaction(ServerWorld sw, int fIdx) {
+        return switch (fIdx) {
+            case FrontierSandboxState.IDX_HUMAN -> RelicRuinMod.FRONTIER_VANGUARD.create(sw);
+            case FrontierSandboxState.IDX_DWARF -> RelicRuinMod.DEEPFORGE_VANGUARD.create(sw);
+            case FrontierSandboxState.IDX_ELF -> RelicRuinMod.STARWOOD_RANGER.create(sw);
+            default -> RelicRuinMod.ASH_RAIDER.create(sw);
+        };
     }
 
     public static void ensureSafeLandingPlatform(ServerWorld frontier, BlockPos center) {

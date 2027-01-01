@@ -20,6 +20,8 @@ public class RelicRuinClient implements ClientModInitializer {
     private static final Identifier ARTIFICER_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/wandering_artificer.png");
     private static final Identifier RANGER_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/frontier_ranger.png");
     private static final Identifier VANGUARD_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/frontier_vanguard.png");
+    private static final Identifier DWARF_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/deepforge_vanguard.png");
+    private static final Identifier ELF_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/starwood_ranger.png");
     private static final Identifier RAIDER_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/ash_raider.png");
     private static final Identifier SCHOLAR_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/arcane_scholar.png");
 
@@ -72,6 +74,8 @@ public class RelicRuinClient implements ClientModInitializer {
                 createArmoredRenderer(ctx, RANGER_TEX, 0.5f, 1.0f));
 
         EntityRendererRegistry.register(RelicRuinMod.FRONTIER_VANGUARD, ctx -> createArmoredRenderer(ctx, VANGUARD_TEX, 0.5f, 1.0f));
+        EntityRendererRegistry.register(RelicRuinMod.DEEPFORGE_VANGUARD, ctx -> createArmoredRenderer(ctx, DWARF_TEX, 0.52f, 0.90f));
+        EntityRendererRegistry.register(RelicRuinMod.STARWOOD_RANGER, ctx -> createArmoredRenderer(ctx, ELF_TEX, 0.45f, 1.02f));
         EntityRendererRegistry.register(RelicRuinMod.ASH_RAIDER, ctx -> createArmoredRenderer(ctx, RAIDER_TEX, 0.5f, 1.0f));
         EntityRendererRegistry.register(RelicRuinMod.ARCANE_SCHOLAR, ctx ->
                 createArmoredRenderer(ctx, SCHOLAR_TEX, 0.5f, 1.0f));

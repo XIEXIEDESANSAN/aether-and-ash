@@ -25,5 +25,7 @@
   "item.relic_ruin.frontier_war_map": "边疆战局沙盘图",
   "block.relic_ruin.temp_scaffold": "焦灰临时脚手架",
   "entity.relic_ruin.frontier_vanguard": "人类边境战团",
-  "entity.relic_ruin.ash_raider": "灰烬战帮精锐"
+  "entity.relic_ruin.ash_raider": "灰烬战帮精锐",
+  "entity.relic_ruin.deepforge_vanguard": "深炉矮人重甲工兵",
+  "entity.relic_ruin.starwood_ranger": "星林精灵魔导游侠"
 }

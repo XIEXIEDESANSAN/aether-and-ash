@@ -40,7 +40,6 @@ public class RelicRuinMod implements ModInitializer {
 
     public static final Block RUIN_STONE_BRICKS = regBlock("ruin_stone_bricks",
             new Block(FabricBlockSettings.create().strength(4.0f, 9.0f).requiresTool().sounds(BlockSoundGroup.STONE)));
-    // Obsidian-tier hardness (50.0f, 1200.0f) + requires Diamond+ pickaxe so early pickaxes cannot mine Boss Altars!
     public static final Block BOSS_SUMMON_ALTAR = regBlock("boss_summon_altar",
             new BossSummonAltarBlock(FabricBlockSettings.create().strength(50.0f, 1200.0f).requiresTool().nonOpaque().luminance(9).sounds(BlockSoundGroup.STONE)));
 
@@ -102,18 +101,28 @@ public class RelicRuinMod implements ModInitializer {
             FabricEntityTypeBuilder.create(SpawnGroup.CREATURE, FrontierNpcEntities.FrontierRangerEntity::new)
                     .dimensions(EntityDimensions.fixed(0.6f, 1.95f)).build());
 
-    public static final EntityType<TacticalSquadEntity.FrontierVanguardEntity> FRONTIER_VANGUARD = Registry.register(
-            Registries.ENTITY_TYPE, new Identifier(MOD_ID, "frontier_vanguard"),
-            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER, TacticalSquadEntity.FrontierVanguardEntity::new)
-                    .dimensions(EntityDimensions.fixed(0.7f, 1.95f)).build());
-    public static final EntityType<TacticalSquadEntity.AshRaiderEntity> ASH_RAIDER = Registry.register(
-            Registries.ENTITY_TYPE, new Identifier(MOD_ID, "ash_raider"),
-            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER, TacticalSquadEntity.AshRaiderEntity::new)
-                    .dimensions(EntityDimensions.fixed(0.7f, 1.95f)).build());
     public static final EntityType<FrontierNpcEntities.ArcaneScholarEntity> ARCANE_SCHOLAR = Registry.register(
             Registries.ENTITY_TYPE, new Identifier(MOD_ID, "arcane_scholar"),
             FabricEntityTypeBuilder.create(SpawnGroup.CREATURE, FrontierNpcEntities.ArcaneScholarEntity::new)
                     .dimensions(EntityDimensions.fixed(0.6f, 1.95f)).build());
+
+    // 4 Racial Evolving Tactical Squad Entities
+    public static final EntityType<TacticalSquadEntity.FrontierVanguardEntity> FRONTIER_VANGUARD = Registry.register(
+            Registries.ENTITY_TYPE, new Identifier(MOD_ID, "frontier_vanguard"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER, TacticalSquadEntity.FrontierVanguardEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.7f, 1.95f)).build());
+    public static final EntityType<TacticalSquadEntity.DeepforgeDwarfEntity> DEEPFORGE_VANGUARD = Registry.register(
+            Registries.ENTITY_TYPE, new Identifier(MOD_ID, "deepforge_vanguard"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER, TacticalSquadEntity.DeepforgeDwarfEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.75f, 1.75f)).build());
+    public static final EntityType<TacticalSquadEntity.StarwoodElfEntity> STARWOOD_RANGER = Registry.register(
+            Registries.ENTITY_TYPE, new Identifier(MOD_ID, "starwood_ranger"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER, TacticalSquadEntity.StarwoodElfEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.65f, 1.95f)).build());
+    public static final EntityType<TacticalSquadEntity.AshRaiderEntity> ASH_RAIDER = Registry.register(
+            Registries.ENTITY_TYPE, new Identifier(MOD_ID, "ash_raider"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER, TacticalSquadEntity.AshRaiderEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.7f, 1.95f)).build());
 
     public static final Feature<DefaultFeatureConfig> RUIN_FEATURE = Registry.register(
             Registries.FEATURE, new Identifier(MOD_ID, "ruin_structure"), new RuinStructureFeature());
@@ -156,6 +165,8 @@ public class RelicRuinMod implements ModInitializer {
         FabricDefaultAttributeRegistry.register(FRONTIER_RANGER, FrontierNpcEntities.BaseFrontierNpc.createNpcAttributes());
         FabricDefaultAttributeRegistry.register(ARCANE_SCHOLAR, FrontierNpcEntities.BaseFrontierNpc.createNpcAttributes());
         FabricDefaultAttributeRegistry.register(FRONTIER_VANGUARD, TacticalSquadEntity.createSquadAttributes());
+        FabricDefaultAttributeRegistry.register(DEEPFORGE_VANGUARD, TacticalSquadEntity.createSquadAttributes());
+        FabricDefaultAttributeRegistry.register(STARWOOD_RANGER, TacticalSquadEntity.createSquadAttributes());
         FabricDefaultAttributeRegistry.register(ASH_RAIDER, TacticalSquadEntity.createSquadAttributes());
 
         BiomeModifications.addFeature(
@@ -204,6 +215,6 @@ public class RelicRuinMod implements ModInitializer {
         VillageFortifier.registerEvents();
         FrontierDimensionManager.registerEvents();
         FrontierCommands.register();
-        LOGGER.info("[Relic & Ruin v7.0.1] Initialized successfully (Ashen Frontier + Dark Forest AI).");
+        LOGGER.info("[Relic & Ruin v7.2.0] Initialized successfully (4-Faction Ashen Frontier + 5-Tier Diplomacy + Stronghold Queue).");
     }
 }

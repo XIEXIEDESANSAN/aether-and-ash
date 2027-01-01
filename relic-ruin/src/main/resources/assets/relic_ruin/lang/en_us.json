@@ -25,5 +25,7 @@
   "item.relic_ruin.frontier_war_map": "Frontier War Map",
   "block.relic_ruin.temp_scaffold": "Temporary Ash Scaffold",
   "entity.relic_ruin.frontier_vanguard": "Human Frontier Vanguard",
-  "entity.relic_ruin.ash_raider": "Ash Clan Raider"
+  "entity.relic_ruin.ash_raider": "Ash Clan Raider",
+  "entity.relic_ruin.deepforge_vanguard": "Deepforge Dwarf Sapper",
+  "entity.relic_ruin.starwood_ranger": "Starwood Elf Ranger"
 }
