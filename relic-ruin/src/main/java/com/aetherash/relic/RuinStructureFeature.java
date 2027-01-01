@@ -457,26 +457,35 @@ public class RuinStructureFeature extends Feature<DefaultFeatureConfig> {
         fillMidChest(world, base.add(2, 0, 2), rand);
     }
 
-    // 9. Obsidian Citadel Boss Arena (黑曜石征召竞技场)
+    // 9. Obsidian Citadel Boss Arena (黑曜石大型征召竞技场 — 19x19 圆形场地 + 4座高耸攻击石柱)
     private void buildCitadelAltar(StructureWorldAccess world, BlockPos base, Random rand) {
-        for (int dx = -4; dx <= 4; dx++) {
-            for (int dz = -4; dz <= 4; dz++) {
-                if (dx * dx + dz * dz <= 18) {
-                    buildFoundation(world, base.add(dx, -1, dz), Blocks.OBSIDIAN);
-                    for (int dy = 0; dy <= 5; dy++) {
+        for (int dx = -9; dx <= 9; dx++) {
+            for (int dz = -9; dz <= 9; dz++) {
+                int distSq = dx * dx + dz * dz;
+                if (distSq <= 85) {
+                    Block floor = (distSq <= 9 || distSq >= 68) ? Blocks.OBSIDIAN : RelicRuinMod.RUIN_STONE_BRICKS;
+                    buildFoundation(world, base.add(dx, -1, dz), floor);
+                    for (int dy = 0; dy <= 8; dy++) {
                         world.setBlockState(base.add(dx, dy, dz), Blocks.AIR.getDefaultState(), 2);
+                    }
+                    // Low crenellated rim around outer perimeter
+                    if (distSq >= 72 && (Math.abs(dx) + Math.abs(dz)) % 2 == 0) {
+                        world.setBlockState(base.add(dx, 0, dz), Blocks.POLISHED_BLACKSTONE_BRICK_WALL.getDefaultState(), 2);
                     }
                 }
             }
         }
-        for (int[] c : new int[][]{{3, 3}, {-3, 3}, {3, -3}, {-3, -3}}) {
-            for (int dy = 0; dy < 4; dy++) {
-                world.setBlockState(base.add(c[0], dy, c[1]), RelicRuinMod.RUIN_STONE_BRICKS.getDefaultState(), 2);
+        // 4 towering Obelisk Pillars at (±7, ±7) — protected & attacking during Boss fights!
+        for (int[] c : new int[][]{{7, 7}, {-7, 7}, {7, -7}, {-7, -7}}) {
+            for (int dy = 0; dy < 5; dy++) {
+                Block b = (dy == 0 || dy == 4) ? Blocks.CRYING_OBSIDIAN : RelicRuinMod.RUIN_STONE_BRICKS;
+                world.setBlockState(base.add(c[0], dy, c[1]), b.getDefaultState(), 2);
             }
-            world.setBlockState(base.add(c[0], 4, c[1]), Blocks.SOUL_LANTERN.getDefaultState(), 2);
+            world.setBlockState(base.add(c[0], 5, c[1]), Blocks.OBSIDIAN.getDefaultState(), 2);
+            world.setBlockState(base.add(c[0], 6, c[1]), Blocks.SOUL_LANTERN.getDefaultState(), 2);
         }
         world.setBlockState(base, RelicRuinMod.BOSS_SUMMON_ALTAR.getDefaultState(), 2);
-        fillMidChest(world, base.add(3, 0, 0), rand);
+        fillMidChest(world, base.add(5, 0, 0), rand);
     }
 
     // 10. Ashen Knight's Crypt (焦炎骑士古墓 — Dormant Boss anchored to crypt!)

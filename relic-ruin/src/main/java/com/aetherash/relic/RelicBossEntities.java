@@ -2,6 +2,7 @@ package com.aetherash.relic;
 
 import com.aetherash.core.AetherCoreMod;
 import com.aetherash.wilds.WildsEntities;
+import com.aetherash.wilds.WildsExtraEntities;
 import com.aetherash.wilds.WildsPerilMod;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
@@ -15,6 +16,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -28,35 +30,17 @@ import java.util.List;
 
 public class RelicBossEntities {
 
-    // Shared anti-corpse-run helper: despawns boss cleanly if no alive survival/adventure player remains nearby
-    private static boolean checkWipeAndDespawn(HostileEntity boss, ServerWorld sw, ServerBossBar bossBar, String bossName, int noChallengerTicks) {
-        if (noChallengerTicks >= 60) {
-            for (ServerPlayerEntity p : sw.getPlayers()) {
-                if (p.squaredDistanceTo(boss) < 96.0 * 96.0) {
-                    p.sendMessage(Text.literal("§c§l[挑战失败] §7所有挑战者均已阵亡或撤离，" + bossName + " 消散于灰烬之中！"), false);
-                }
-            }
-            sw.spawnParticles(ParticleTypes.LARGE_SMOKE, boss.getX(), boss.getY() + 1.5, boss.getZ(), 45, 1.0, 1.2, 1.0, 0.05);
-            boss.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.2f, 0.6f);
-            bossBar.clearPlayers();
-            boss.discard();
-            return true;
-        }
-        return false;
-    }
-
     // ============================================================
     // BOSS 1: The Cinder Warden (余烬典狱长)
     // ============================================================
-    public static class CinderWardenEntity extends HostileEntity {
+    public static class CinderWardenEntity extends BaseRelicBossEntity {
         private final ServerBossBar bossBar = new ServerBossBar(
                 Text.literal("§c§l余烬典狱长 (The Cinder Warden)"),
                 BossBar.Color.RED, BossBar.Style.NOTCHED_10);
         private boolean phaseTwo = false;
         private int waveCooldown = 90;
-        private int summonCooldown = 260;
+        private int summonCooldown = 220;
         private int antiPillarCooldown = 45;
-        private int noChallengerTicks = 0;
 
         public CinderWardenEntity(EntityType<? extends HostileEntity> type, World world) {
             super(type, world);
@@ -71,6 +55,11 @@ public class RelicBossEntities {
             }
         }
 
+        @Override protected String getBossDisplayName() { return "余烬典狱长"; }
+        @Override protected ServerBossBar getBossBar() { return this.bossBar; }
+        @Override protected boolean hasAttackingPillars() { return true; }
+        @Override protected ParticleEffect getBoundaryParticle() { return ParticleTypes.FLAME; }
+
         public static DefaultAttributeContainer.Builder createAttributes() {
             return HostileEntity.createHostileAttributes()
                     .add(EntityAttributes.GENERIC_MAX_HEALTH, 280.0)
@@ -78,7 +67,7 @@ public class RelicBossEntities {
                     .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12.0)
                     .add(EntityAttributes.GENERIC_ARMOR, 12.0)
                     .add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 4.0)
-                    .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.85)
+                    .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.90)
                     .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 36.0);
         }
 
@@ -92,9 +81,6 @@ public class RelicBossEntities {
                 }
             }
         }
-
-        @Override public boolean isFireImmune() { return true; }
-        @Override public boolean cannotDespawn() { return true; }
 
         @Override
         protected void initGoals() {
@@ -112,20 +98,9 @@ public class RelicBossEntities {
         public void tick() {
             super.tick();
             if (this.getWorld().isClient) return;
-            bossBar.setPercent(this.getHealth() / this.getMaxHealth());
             ServerWorld sw = (ServerWorld) this.getWorld();
-
-            // Anti-corpse-run wipe check (after initial 2s grace period)
-            if (this.age > 40 && this.age % 10 == 0) {
-                List<PlayerEntity> alive = sw.getEntitiesByClass(PlayerEntity.class, this.getBoundingBox().expand(40.0),
-                        p -> p.isAlive() && !p.isCreative() && !p.isSpectator());
-                if (alive.isEmpty()) {
-                    noChallengerTicks += 10;
-                    if (checkWipeAndDespawn(this, sw, bossBar, "余烬典狱长", noChallengerTicks)) return;
-                } else {
-                    noChallengerTicks = 0;
-                }
-            }
+            if (tickBossSystems(sw)) return;
+            bossBar.setPercent(this.getHealth() / this.getMaxHealth());
 
             if (!phaseTwo && this.getHealth() <= this.getMaxHealth() * 0.5f) {
                 phaseTwo = true;
@@ -133,13 +108,13 @@ public class RelicBossEntities {
                 this.playSound(SoundEvents.ENTITY_WITHER_SPAWN, 1.4f, 0.8f);
                 sw.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getY() + 1.5, this.getZ(), 2, 1.0, 1.0, 1.0, 0.1);
                 for (ServerPlayerEntity p : bossBar.getPlayers()) {
-                    p.sendMessage(Text.literal("§4§l[余烬典狱长进入二阶段] §c余烬炉心过载！注意躲避火浪与反搭高震荡！"), false);
+                    p.sendMessage(Text.literal("§4§l[余烬典狱长进入二阶段] §c余烬炉心过载！祭坛石柱与魔偶援军全开！"), false);
                 }
             }
 
             LivingEntity target = this.getTarget();
             if (target != null && this.isAlive()) {
-                // Dedicated Anti-Pillar Counter (> 2.2 blocks elevation)
+                // Dedicated Anti-Pillar Counter
                 if (--antiPillarCooldown <= 0 && target.getY() - this.getY() > 2.2 && this.squaredDistanceTo(target) < 400.0) {
                     Vec3d horiz = new Vec3d(target.getX() - this.getX(), 0, target.getZ() - this.getZ()).normalize();
                     this.addVelocity(horiz.x * 0.7, 0.74, horiz.z * 0.7);
@@ -173,13 +148,21 @@ public class RelicBossEntities {
                     waveCooldown = phaseTwo ? 75 : 105;
                 }
 
+                // Summon Ash Stalkers / Cinder Golem (capped at 3 nearby minions)
                 if (--summonCooldown <= 0) {
-                    WildsEntities.AshStalkerEntity add = WildsPerilMod.ASH_STALKER.create(sw);
-                    if (add != null) {
-                        add.refreshPositionAndAngles(this.getX() + (random.nextDouble() - 0.5) * 4, this.getY(), this.getZ() + (random.nextDouble() - 0.5) * 4, 0, 0);
-                        sw.spawnEntity(add);
+                    int existing = sw.getEntitiesByClass(HostileEntity.class, this.getBoundingBox().expand(22.0),
+                            e -> e != this && (e instanceof WildsEntities.AshStalkerEntity || e instanceof WildsEntities.CinderGolemEntity)).size();
+                    if (existing < 3) {
+                        HostileEntity add = (phaseTwo && this.random.nextFloat() < 0.35f)
+                                ? WildsPerilMod.CINDER_GOLEM.create(sw)
+                                : WildsPerilMod.ASH_STALKER.create(sw);
+                        if (add != null) {
+                            add.refreshPositionAndAngles(this.getX() + (random.nextDouble() - 0.5) * 5, this.getY(), this.getZ() + (random.nextDouble() - 0.5) * 5, 0, 0);
+                            sw.spawnEntity(add);
+                            sw.spawnParticles(ParticleTypes.LAVA, add.getX(), add.getY() + 1.0, add.getZ(), 14, 0.4, 0.5, 0.4, 0.04);
+                        }
                     }
-                    summonCooldown = 340;
+                    summonCooldown = phaseTwo ? 240 : 320;
                 }
             }
         }
@@ -198,14 +181,14 @@ public class RelicBossEntities {
     // ============================================================
     // BOSS 2: The Sovereign of Ash & Aether (灰烬苍穹主宰)
     // ============================================================
-    public static class SovereignEntity extends HostileEntity {
+    public static class SovereignEntity extends BaseRelicBossEntity {
         private final ServerBossBar bossBar = new ServerBossBar(
                 Text.literal("§d§l灰烬苍穹主宰 (Sovereign of Ash & Aether)"),
                 BossBar.Color.PURPLE, BossBar.Style.NOTCHED_12);
         private boolean phaseTwo = false;
         private int skillCooldown = 80;
         private int antiPillarCooldown = 45;
-        private int noChallengerTicks = 0;
+        private int summonCooldown = 240;
         private Vec3d pendingStrikePos = null;
         private int strikeDelay = 0;
 
@@ -220,6 +203,11 @@ public class RelicBossEntities {
                 this.setEquipmentDropChance(slot, 0.0f);
             }
         }
+
+        @Override protected String getBossDisplayName() { return "灰烬苍穹主宰"; }
+        @Override protected ServerBossBar getBossBar() { return this.bossBar; }
+        @Override protected boolean hasAttackingPillars() { return true; }
+        @Override protected ParticleEffect getBoundaryParticle() { return ParticleTypes.SOUL_FIRE_FLAME; }
 
         public static DefaultAttributeContainer.Builder createAttributes() {
             return HostileEntity.createHostileAttributes()
@@ -243,9 +231,6 @@ public class RelicBossEntities {
             }
         }
 
-        @Override public boolean isFireImmune() { return true; }
-        @Override public boolean cannotDespawn() { return true; }
-
         @Override
         protected void initGoals() {
             this.goalSelector.add(0, new SwimGoal(this));
@@ -262,20 +247,9 @@ public class RelicBossEntities {
         public void tick() {
             super.tick();
             if (this.getWorld().isClient) return;
-            bossBar.setPercent(this.getHealth() / this.getMaxHealth());
             ServerWorld sw = (ServerWorld) this.getWorld();
-
-            // Anti-corpse-run wipe check (after initial 2s grace period)
-            if (this.age > 40 && this.age % 10 == 0) {
-                List<PlayerEntity> alive = sw.getEntitiesByClass(PlayerEntity.class, this.getBoundingBox().expand(48.0),
-                        p -> p.isAlive() && !p.isCreative() && !p.isSpectator());
-                if (alive.isEmpty()) {
-                    noChallengerTicks += 10;
-                    if (checkWipeAndDespawn(this, sw, bossBar, "灰烬苍穹主宰", noChallengerTicks)) return;
-                } else {
-                    noChallengerTicks = 0;
-                }
-            }
+            if (tickBossSystems(sw)) return;
+            bossBar.setPercent(this.getHealth() / this.getMaxHealth());
 
             if (!phaseTwo && this.getHealth() <= this.getMaxHealth() * 0.5f) {
                 phaseTwo = true;
@@ -283,7 +257,7 @@ public class RelicBossEntities {
                 this.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 120, 1));
                 this.playSound(SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1.5f, 0.8f);
                 for (ServerPlayerEntity p : bossBar.getPlayers()) {
-                    p.sendMessage(Text.literal("§5§l[灰烬苍穹主宰进入二阶段] §d虚空雷柱与苍穹冲击已解锁！保持移动与闪现！"), false);
+                    p.sendMessage(Text.literal("§5§l[灰烬苍穹主宰进入二阶段] §d虚空雷柱、虚空鬼火与苍穹结界全开！"), false);
                 }
             }
 
@@ -308,7 +282,7 @@ public class RelicBossEntities {
 
             LivingEntity target = this.getTarget();
             if (target != null && this.isAlive()) {
-                // Dedicated Anti-Pillar Counter: pulls elevated targets right off pillars
+                // Dedicated Anti-Pillar Counter
                 if (--antiPillarCooldown <= 0 && target.getY() - this.getY() > 2.2 && this.squaredDistanceTo(target) < 576.0) {
                     Vec3d pull = this.getPos().subtract(target.getPos()).normalize().multiply(1.15);
                     target.addVelocity(pull.x, 0.35, pull.z);
@@ -317,6 +291,23 @@ public class RelicBossEntities {
                     sw.spawnParticles(ParticleTypes.PORTAL, target.getX(), target.getY() + 1.0, target.getZ(), 32, 0.5, 0.5, 0.5, 0.2);
                     this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.15f, 0.7f);
                     antiPillarCooldown = 50;
+                }
+
+                // Summon Void Wisps (capped at 4 nearby)
+                if (--summonCooldown <= 0) {
+                    int existing = sw.getEntitiesByClass(WildsExtraEntities.VoidWispEntity.class, this.getBoundingBox().expand(24.0), LivingEntity::isAlive).size();
+                    if (existing < 4) {
+                        int spawnCount = phaseTwo ? 2 : 1;
+                        for (int i = 0; i < spawnCount && existing + i < 4; i++) {
+                            var wisp = WildsPerilMod.VOID_WISP.create(sw);
+                            if (wisp != null) {
+                                wisp.refreshPositionAndAngles(this.getX() + (random.nextDouble() - 0.5) * 6, this.getY() + 1.5, this.getZ() + (random.nextDouble() - 0.5) * 6, 0, 0);
+                                sw.spawnEntity(wisp);
+                                sw.spawnParticles(ParticleTypes.PORTAL, wisp.getX(), wisp.getY() + 0.5, wisp.getZ(), 16, 0.3, 0.3, 0.3, 0.1);
+                            }
+                        }
+                    }
+                    summonCooldown = phaseTwo ? 220 : 300;
                 }
 
                 if (--skillCooldown <= 0) {

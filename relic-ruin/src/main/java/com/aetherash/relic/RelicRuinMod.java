@@ -168,6 +168,7 @@ public class RelicRuinMod implements ModInitializer {
             }
         });
 
-        LOGGER.info("[Relic & Ruin v4.0] Initialized successfully.");
+        BossArenaManager.registerEvents();
+        LOGGER.info("[Relic & Ruin v6.2] Initialized successfully.");
     }
 }

@@ -28,6 +28,13 @@ public class BossSummonAltarBlock extends Block {
         ServerWorld sw = (ServerWorld) world;
         ItemStack stack = player.getStackInHand(hand);
 
+        if (stack.isOf(RelicRuinMod.CINDER_HEART) || stack.isOf(RelicRuinMod.AETHER_CROWN)) {
+            if (!sw.getEntitiesByClass(BaseRelicBossEntity.class, new Box(pos).expand(28.0), LivingEntity::isAlive).isEmpty()) {
+                player.sendMessage(Text.literal("§c[苍穹征召祭坛] §7当前竞技场中已有 Boss 存活，请先击败后再征召！"), true);
+                return ActionResult.FAIL;
+            }
+        }
+
         int nearbyPlayers = Math.max(1, sw.getEntitiesByClass(PlayerEntity.class, new Box(pos).expand(28.0), LivingEntity::isAlive).size());
 
         if (stack.isOf(RelicRuinMod.CINDER_HEART)) {
@@ -35,12 +42,13 @@ public class BossSummonAltarBlock extends Block {
             RelicBossEntities.CinderWardenEntity boss = RelicRuinMod.CINDER_WARDEN.create(sw);
             if (boss != null) {
                 boss.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 0, 0);
+                boss.setArenaCenter(pos);
                 boss.scaleForPlayers(nearbyPlayers);
                 sw.spawnEntity(boss);
                 spawnCosmeticLightning(sw, pos);
                 sw.spawnParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 45, 1.5, 1.0, 1.5, 0.1);
                 world.playSound(null, pos, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1.3f, 0.8f);
-                player.sendMessage(Text.literal("§c§l[征召成功] §f余烬典狱长已苏醒！(参与人数缩放: " + nearbyPlayers + "人)"), false);
+                player.sendMessage(Text.literal("§c§l[征召成功] §f余烬典狱长已苏醒！Boss 结界已封闭 (参与人数缩放: " + nearbyPlayers + "人)"), false);
             }
             return ActionResult.CONSUME;
         }
@@ -50,12 +58,13 @@ public class BossSummonAltarBlock extends Block {
             RelicBossEntities.SovereignEntity boss = RelicRuinMod.SOVEREIGN.create(sw);
             if (boss != null) {
                 boss.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 0, 0);
+                boss.setArenaCenter(pos);
                 boss.scaleForPlayers(nearbyPlayers);
                 sw.spawnEntity(boss);
                 spawnCosmeticLightning(sw, pos);
                 sw.spawnParticles(ParticleTypes.PORTAL, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 60, 1.5, 1.2, 1.5, 0.25);
                 world.playSound(null, pos, SoundEvents.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.HOSTILE, 1.4f, 0.7f);
-                player.sendMessage(Text.literal("§d§l[终局降临] §f灰烬苍穹主宰降临于世！(参与人数缩放: " + nearbyPlayers + "人)"), false);
+                player.sendMessage(Text.literal("§d§l[终局降临] §f灰烬苍穹主宰降临于世！Boss 结界已封闭 (参与人数缩放: " + nearbyPlayers + "人)"), false);
             }
             return ActionResult.CONSUME;
         }

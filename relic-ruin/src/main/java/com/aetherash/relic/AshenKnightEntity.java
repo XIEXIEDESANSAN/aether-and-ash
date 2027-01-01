@@ -1,6 +1,7 @@
 package com.aetherash.relic;
 
 import com.aetherash.core.AetherCoreMod;
+import com.aetherash.wilds.WildsEntities;
 import com.aetherash.wilds.WildsPerilMod;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -27,20 +28,17 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-public class AshenKnightEntity extends HostileEntity {
-    private static final int SCHEMA_VERSION = 1;
+public class AshenKnightEntity extends BaseRelicBossEntity {
     private final ServerBossBar bossBar = new ServerBossBar(Text.literal("§6荒野焦炎骑士"), BossBar.Color.YELLOW, BossBar.Style.NOTCHED_6);
     private int skillCooldown = 80;
     private int antiPillarCooldown = 40;
-    private int noChallengerTicks = 0;
+    private int summonCooldown = 220;
     private boolean scaled = false;
     private boolean awakened = false;
-    private BlockPos homePos = null;
 
     public AshenKnightEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
         this.experiencePoints = 85;
-        this.setPersistent();
         this.bossBar.setVisible(false);
         equipArmorAndWeapon();
     }
@@ -58,8 +56,13 @@ public class AshenKnightEntity extends HostileEntity {
     }
 
     public void setHomePos(BlockPos pos) {
-        this.homePos = pos.toImmutable();
+        this.setArenaCenter(pos);
     }
+
+    @Override protected String getBossDisplayName() { return "荒野焦炎骑士"; }
+    @Override protected ServerBossBar getBossBar() { return this.bossBar; }
+    @Override protected boolean isBossCombatActive() { return this.awakened; }
+    @Override protected int getArenaRadius() { return 18; }
 
     public static DefaultAttributeContainer.Builder createAttributes() {
         return HostileEntity.createHostileAttributes()
@@ -68,13 +71,8 @@ public class AshenKnightEntity extends HostileEntity {
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 11.0)
                 .add(EntityAttributes.GENERIC_ARMOR, 10.0)
                 .add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 3.0)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.72)
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.85)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 30.0);
-    }
-
-    @Override
-    public boolean isFireImmune() {
-        return true;
     }
 
     @Override
@@ -102,14 +100,8 @@ public class AshenKnightEntity extends HostileEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("SchemaVersion", SCHEMA_VERSION);
         nbt.putBoolean("Awakened", awakened);
         nbt.putBoolean("Scaled", scaled);
-        if (homePos != null) {
-            nbt.putInt("HomeX", homePos.getX());
-            nbt.putInt("HomeY", homePos.getY());
-            nbt.putInt("HomeZ", homePos.getZ());
-        }
     }
 
     @Override
@@ -117,8 +109,8 @@ public class AshenKnightEntity extends HostileEntity {
         super.readCustomDataFromNbt(nbt);
         if (nbt.contains("Awakened")) this.awakened = nbt.getBoolean("Awakened");
         if (nbt.contains("Scaled")) this.scaled = nbt.getBoolean("Scaled");
-        if (nbt.contains("HomeX")) {
-            this.homePos = new BlockPos(nbt.getInt("HomeX"), nbt.getInt("HomeY"), nbt.getInt("HomeZ"));
+        if (this.arenaCenter == null && nbt.contains("HomeX")) {
+            this.arenaCenter = new BlockPos(nbt.getInt("HomeX"), nbt.getInt("HomeY"), nbt.getInt("HomeZ"));
         }
         this.bossBar.setVisible(this.awakened);
     }
@@ -127,19 +119,20 @@ public class AshenKnightEntity extends HostileEntity {
         if (this.awakened) return;
         this.awakened = true;
         this.noChallengerTicks = 0;
+        this.ticksSinceDamaged = 0;
         this.bossBar.setVisible(true);
         this.playSound(SoundEvents.ENTITY_WITHER_SPAWN, 1.1f, 1.15f);
         sw.spawnParticles(ParticleTypes.FLAME, this.getX(), this.getY() + 1.2, this.getZ(), 40, 0.9, 1.0, 0.9, 0.08);
         sw.spawnParticles(ParticleTypes.LAVA, this.getX(), this.getY() + 1.0, this.getZ(), 18, 0.7, 0.6, 0.7, 0.05);
         List<ServerPlayerEntity> nearby = sw.getEntitiesByClass(ServerPlayerEntity.class, this.getBoundingBox().expand(24.0), PlayerEntity::isAlive);
         for (ServerPlayerEntity p : nearby) {
-            p.sendMessage(Text.literal("§6§l[荒野焦炎骑士苏醒] §e闯入古墓的旅人，接受余烬骑士的试炼吧！"), false);
+            p.sendMessage(Text.literal("§6§l[荒野焦炎骑士苏醒] §e古墓结界已展开！接受余烬骑士的试炼吧！"), false);
         }
     }
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (!this.getWorld().isClient && !this.awakened && this.getWorld() instanceof ServerWorld sw) {
+        if (!this.getWorld().isClient && !this.awakened && !this.isInvulnerableTo(source) && this.getWorld() instanceof ServerWorld sw) {
             awaken(sw);
         }
         return super.damage(source, amount);
@@ -149,12 +142,8 @@ public class AshenKnightEntity extends HostileEntity {
     public void tick() {
         super.tick();
         if (!this.getWorld().isClient && this.getWorld() instanceof ServerWorld sw) {
-            if (this.homePos == null) {
-                this.homePos = this.getBlockPos().toImmutable();
-            }
-
-            // Twilight-Forest-style dormant state until a survival player enters the arena (< 11 blocks)
             if (!this.awakened) {
+                tickBossSystems(sw); // Keeps anti-boat/anti-snow active even while dormant
                 this.setTarget(null);
                 this.getNavigation().stop();
                 this.setVelocity(0, this.getVelocity().y, 0);
@@ -172,28 +161,7 @@ public class AshenKnightEntity extends HostileEntity {
                 return;
             }
 
-            // Anti-corpse-run wipe check: if all survival challengers die or flee (> 36 blocks) for 3 seconds, despawn cleanly
-            if (this.age % 10 == 0) {
-                List<PlayerEntity> aliveChallengers = sw.getEntitiesByClass(PlayerEntity.class, this.getBoundingBox().expand(36.0),
-                        p -> p.isAlive() && !p.isCreative() && !p.isSpectator());
-                if (aliveChallengers.isEmpty()) {
-                    noChallengerTicks += 10;
-                    if (noChallengerTicks >= 60) {
-                        for (ServerPlayerEntity p : sw.getPlayers()) {
-                            if (p.squaredDistanceTo(this) < 80.0 * 80.0) {
-                                p.sendMessage(Text.literal("§c§l[挑战失败] §7所有挑战者已阵亡或撤离，荒野焦炎骑士化作灰烬消散了。"), false);
-                            }
-                        }
-                        sw.spawnParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 1.2, this.getZ(), 35, 0.8, 1.0, 0.8, 0.04);
-                        this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.6f);
-                        this.bossBar.clearPlayers();
-                        this.discard();
-                        return;
-                    }
-                } else {
-                    noChallengerTicks = 0;
-                }
-            }
+            if (tickBossSystems(sw)) return;
 
             if (!scaled && this.age > 5) {
                 scaled = true;
@@ -208,14 +176,6 @@ public class AshenKnightEntity extends HostileEntity {
                 }
             }
 
-            // Arena leash: if pulled > 28 blocks from crypt, warp back and recover 15% HP
-            if (this.age % 40 == 0 && this.homePos.getSquaredDistance(this.getBlockPos()) > 28.0 * 28.0) {
-                this.refreshPositionAndAngles(homePos.getX() + 0.5, homePos.getY(), homePos.getZ() + 0.5, this.getYaw(), this.getPitch());
-                this.heal(this.getMaxHealth() * 0.15f);
-                sw.spawnParticles(ParticleTypes.FLAME, this.getX(), this.getY() + 1.0, this.getZ(), 28, 0.7, 0.8, 0.7, 0.06);
-                this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.75f);
-            }
-
             this.bossBar.setVisible(true);
             this.bossBar.setPercent(this.getHealth() / this.getMaxHealth());
             if (this.age % 6 == 0) {
@@ -224,7 +184,7 @@ public class AshenKnightEntity extends HostileEntity {
 
             LivingEntity target = this.getTarget();
             if (target != null && this.isAlive()) {
-                // Dedicated Anti-Pillar Counter: counters players towering 2.2+ blocks above the knight
+                // Dedicated Anti-Pillar Counter
                 if (--antiPillarCooldown <= 0 && target.getY() - this.getY() > 2.2 && this.squaredDistanceTo(target) < 324.0) {
                     Vec3d toTarget = target.getPos().subtract(this.getPos());
                     Vec3d horiz = new Vec3d(toTarget.x, 0, toTarget.z).normalize();
@@ -243,6 +203,20 @@ public class AshenKnightEntity extends HostileEntity {
                     target.velocityModified = true;
                     this.playSound(SoundEvents.ENTITY_BLAZE_SHOOT, 1.1f, 0.75f);
                     antiPillarCooldown = 55;
+                }
+
+                // Summon Ash Stalker reinforcements below 65% HP (capped at 2 nearby)
+                if (this.getHealth() < this.getMaxHealth() * 0.65f && --summonCooldown <= 0) {
+                    int existing = sw.getEntitiesByClass(WildsEntities.AshStalkerEntity.class, this.getBoundingBox().expand(20.0), LivingEntity::isAlive).size();
+                    if (existing < 2) {
+                        WildsEntities.AshStalkerEntity add = WildsPerilMod.ASH_STALKER.create(sw);
+                        if (add != null) {
+                            add.refreshPositionAndAngles(this.getX() + (random.nextDouble() - 0.5) * 4, this.getY(), this.getZ() + (random.nextDouble() - 0.5) * 4, 0, 0);
+                            sw.spawnEntity(add);
+                            sw.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, add.getX(), add.getY() + 1.0, add.getZ(), 14, 0.4, 0.5, 0.4, 0.04);
+                        }
+                    }
+                    summonCooldown = 260;
                 }
 
                 if (--skillCooldown <= 0) {
