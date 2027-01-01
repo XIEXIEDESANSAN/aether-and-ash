@@ -50,6 +50,8 @@ public class RelicRuinMod implements ModInitializer {
     public static final Block CINDER_WARDEN_TROPHY = regBlock("cinder_warden_trophy",
             new BossTrophyBlock(FabricBlockSettings.create().strength(3.0f).nonOpaque().luminance(10).sounds(BlockSoundGroup.METAL),
                     "余烬典狱长战利品雕像", SoundEvents.ENTITY_WITHER_SPAWN, ParticleTypes.LAVA));
+    public static final Block TEMP_SCAFFOLD = regBlock("temp_scaffold",
+            new TempScaffoldBlock(FabricBlockSettings.create().strength(0.5f, 0.5f).nonOpaque().sounds(BlockSoundGroup.SCAFFOLDING)));
     public static final Block SOVEREIGN_TROPHY = regBlock("sovereign_trophy",
             new BossTrophyBlock(FabricBlockSettings.create().strength(3.5f).nonOpaque().luminance(12).sounds(BlockSoundGroup.AMETHYST_BLOCK),
                     "灰烬苍穹主宰战利品雕像", SoundEvents.ENTITY_ENDER_DRAGON_GROWL, ParticleTypes.PORTAL));
@@ -57,6 +59,8 @@ public class RelicRuinMod implements ModInitializer {
     public static final Item CINDER_HEART = regItem("cinder_heart", new Item(new FabricItemSettings().maxCount(4)));
     public static final Item WARDEN_CORE = regItem("warden_core", new Item(new FabricItemSettings().maxCount(16)));
     public static final Item AETHER_CROWN = regItem("aether_crown", new Item(new FabricItemSettings().maxCount(4)));
+    public static final Item FRONTIER_RIFT_KEY = regItem("frontier_rift_key", new FrontierItems.FrontierRiftKeyItem(new FabricItemSettings().maxCount(1)));
+    public static final Item FRONTIER_WAR_MAP = regItem("frontier_war_map", new FrontierItems.FrontierWarMapItem(new FabricItemSettings().maxCount(1)));
     public static final Item SOVEREIGN_HEART = regItem("sovereign_heart", new Item(new FabricItemSettings().maxCount(16)));
     public static final Item AETHERBLADE = regItem("aetherblade", new RelicItems.AetherbladeItem(new FabricItemSettings().fireproof()));
     public static final Item SOVEREIGN_AEGIS = regItem("sovereign_aegis", new RelicItems.SovereignAegisItem(new FabricItemSettings().maxCount(1).fireproof()));
@@ -98,6 +102,14 @@ public class RelicRuinMod implements ModInitializer {
             FabricEntityTypeBuilder.create(SpawnGroup.CREATURE, FrontierNpcEntities.FrontierRangerEntity::new)
                     .dimensions(EntityDimensions.fixed(0.6f, 1.95f)).build());
 
+    public static final EntityType<TacticalSquadEntity.FrontierVanguardEntity> FRONTIER_VANGUARD = Registry.register(
+            Registries.ENTITY_TYPE, new Identifier(MOD_ID, "frontier_vanguard"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER, TacticalSquadEntity.FrontierVanguardEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.7f, 1.95f)).build());
+    public static final EntityType<TacticalSquadEntity.AshRaiderEntity> ASH_RAIDER = Registry.register(
+            Registries.ENTITY_TYPE, new Identifier(MOD_ID, "ash_raider"),
+            FabricEntityTypeBuilder.create(SpawnGroup.MONSTER, TacticalSquadEntity.AshRaiderEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.7f, 1.95f)).build());
     public static final EntityType<FrontierNpcEntities.ArcaneScholarEntity> ARCANE_SCHOLAR = Registry.register(
             Registries.ENTITY_TYPE, new Identifier(MOD_ID, "arcane_scholar"),
             FabricEntityTypeBuilder.create(SpawnGroup.CREATURE, FrontierNpcEntities.ArcaneScholarEntity::new)
@@ -143,6 +155,8 @@ public class RelicRuinMod implements ModInitializer {
         FabricDefaultAttributeRegistry.register(WANDERING_ARTIFICER, FrontierNpcEntities.BaseFrontierNpc.createNpcAttributes());
         FabricDefaultAttributeRegistry.register(FRONTIER_RANGER, FrontierNpcEntities.BaseFrontierNpc.createNpcAttributes());
         FabricDefaultAttributeRegistry.register(ARCANE_SCHOLAR, FrontierNpcEntities.BaseFrontierNpc.createNpcAttributes());
+        FabricDefaultAttributeRegistry.register(FRONTIER_VANGUARD, TacticalSquadEntity.createSquadAttributes());
+        FabricDefaultAttributeRegistry.register(ASH_RAIDER, TacticalSquadEntity.createSquadAttributes());
 
         BiomeModifications.addFeature(
                 BiomeSelectors.foundInOverworld(),
@@ -156,6 +170,8 @@ public class RelicRuinMod implements ModInitializer {
             entries.add(ASHEN_KNIGHT_TROPHY);
             entries.add(CINDER_WARDEN_TROPHY);
             entries.add(SOVEREIGN_TROPHY);
+            entries.add(FRONTIER_RIFT_KEY);
+            entries.add(FRONTIER_WAR_MAP);
             entries.add(CINDER_HEART);
             entries.add(WARDEN_CORE);
             entries.add(AETHER_CROWN);
@@ -186,6 +202,7 @@ public class RelicRuinMod implements ModInitializer {
         AetherCoreMod.IS_IN_BOSS_DOMAIN = BossArenaManager::isInsideActiveArena;
         BossArenaManager.registerEvents();
         VillageFortifier.registerEvents();
-        LOGGER.info("[Relic & Ruin v6.4] Initialized successfully.");
+        FrontierDimensionManager.registerEvents();
+        LOGGER.info("[Relic & Ruin v7.0] Initialized successfully (Ashen Frontier + Dark Forest AI).");
     }
 }

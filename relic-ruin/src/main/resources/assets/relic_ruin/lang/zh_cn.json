@@ -20,5 +20,10 @@
   "entity.relic_ruin.ashen_knight": "荒野焦炎骑士",
   "block.relic_ruin.ashen_knight_trophy": "荒野焦炎骑士战利品雕像",
   "block.relic_ruin.cinder_warden_trophy": "余烬典狱长战利品雕像",
-  "block.relic_ruin.sovereign_trophy": "灰烬苍穹主宰战利品雕像"
+  "block.relic_ruin.sovereign_trophy": "灰烬苍穹主宰战利品雕像",
+  "item.relic_ruin.frontier_rift_key": "边疆裂隙之钥",
+  "item.relic_ruin.frontier_war_map": "边疆战局沙盘图",
+  "block.relic_ruin.temp_scaffold": "焦灰临时脚手架",
+  "entity.relic_ruin.frontier_vanguard": "人类边境战团",
+  "entity.relic_ruin.ash_raider": "灰烬战帮精锐"
 }

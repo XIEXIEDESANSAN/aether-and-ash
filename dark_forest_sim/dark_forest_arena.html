@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《苍穹与灰烬》黑暗森林 AI 斗蛐蛐模拟器</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --panel: #131a2a;
+    --border: #26334d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --danger: #f97316;
+    --gold: #facc15;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: #0f1626;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 17px; letter-spacing: 0.5px; color: #f8fafc; }
+  header .sub { font-size: 12px; color: var(--muted); margin-left: 10px; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-size: 12px;
+  }
+  .controls label { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+  .controls select, .controls input[type="range"] {
+    background: #1e293b; color: var(--text); border: 1px solid var(--border);
+    border-radius: 4px; padding: 2px 6px; font-size: 12px;
+  }
+  button {
+    background: #1e293b;
+    color: var(--text);
+    border: 1px solid #38bdf855;
+    border-radius: 5px;
+    padding: 5px 11px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  button:hover { background: #263650; border-color: var(--accent); }
+  button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+  button.primary:hover { background: #0369a1; }
+  button.active { background: #7c3aed; border-color: #c084fc; color: #fff; }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    min-height: 0;
+  }
+  .arena-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at center, #11192b 0%, #070a12 100%);
+    overflow: hidden;
+  }
+  .hud-bar {
+    display: flex;
+    gap: 18px;
+    padding: 8px 14px;
+    background: rgba(15, 22, 38, 0.85);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    z-index: 2;
+  }
+  .hud-bar span b { color: var(--accent); }
+  .res-bar-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .res-bar {
+    width: 110px; height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden;
+  }
+  .res-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #facc15, #38bdf8); transition: width 0.2s; }
+  canvas { width: 100%; height: 100%; display: block; }
+  aside {
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .section-title {
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: #0f1626;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .faction-list {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    max-height: 52%;
+  }
+  .f-card {
+    background: #0d1322;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11px;
+    transition: opacity 0.2s;
+  }
+  .f-card.dead { opacity: 0.38; filter: grayscale(0.8); }
+  .f-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .f-name { font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .badge {
+    padding: 1px 6px; border-radius: 99px; font-size: 10px;
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; color: var(--muted);
+  }
+  .stats-grid b { color: var(--text); }
+  .log-box {
+    flex: 1;
+    padding: 8px 10px;
+    overflow-y: auto;
+    font-size: 11px;
+    line-height: 1.55;
+    font-family: Consolas, "Microsoft YaHei", monospace;
+    background: #090d16;
+  }
+  .log-line { margin-bottom: 3px; border-bottom: 1px dashed #1e293b55; padding-bottom: 2px; }
+  .log-strike { color: #fb7185; }
+  .log-tech { color: #facc15; }
+  .log-ally { color: #34d399; }
+  .log-hide { color: #94a3b8; }
+  .log-dead { color: #ef4444; font-weight: 700; }
+  .legend {
+    position: absolute; bottom: 10px; left: 12px;
+    background: rgba(11, 15, 25, 0.82); border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: 6px; font-size: 11px; color: var(--muted);
+    display: flex; gap: 12px; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>⚔ 《苍穹与灰烬》黑暗森林 AI 斗蛐蛐模拟器</h1>
+    <span class="sub">有限世界资源 · 战争迷雾 · 实时神经演化观战</span>
+  </div>
+  <div class="controls">
+    <label>种族数
+      <select id="selFactions">
+        <option value="3">3 族</option>
+        <option value="4" selected>4 族(经典)</option>
+        <option value="5">5 族</option>
+        <option value="6">6 族混战</option>
+      </select>
+    </label>
+    <label>资源丰富度
+      <select id="selRes">
+        <option value="0.55">0.55x 极度匮乏</option>
+        <option value="0.85" selected>0.85x 有限紧缺</option>
+        <option value="1.15">1.15x 适中</option>
+        <option value="1.5">1.5x 富饶</option>
+      </select>
+    </label>
+    <label>倍速
+      <select id="selSpeed">
+        <option value="1" selected>1x 观战</option>
+        <option value="3">3x 加速</option>
+        <option value="8">8x 极速演化</option>
+      </select>
+    </label>
+    <button id="btnPlay" class="primary">▶ 开始</button>
+    <button id="btnStep">单日步进</button>
+    <button id="btnReset">重置世界</button>
+    <button id="btnAutoEvo" class="active">🧬 自动连打演化: 开</button>
+  </div>
+</header>
+
+<main>
+  <div class="arena-wrap">
+    <div class="hud-bar">
+      <span>演化世代: <b id="hudGen">1</b></span>
+      <span>当前天数: <b id="hudDay">0</b> / 90</span>
+      <span>存活文明: <b id="hudAlive">4</b></span>
+      <span class="res-bar-wrap">
+        世界有限矿脉:
+        <span class="res-bar"><span id="resFill" class="res-fill" style="width:100%"></span></span>
+        <b id="hudRes">100%</b>
+      </span>
+    </div>
+    <canvas id="canvas"></canvas>
+    <div class="legend">
+      <span><b style="color:#38bdf8">●</b> 有限矿脉</span>
+      <span><b style="color:#fb7185">━▶</b> 先发打击</span>
+      <span><b style="color:#34d399">━━</b> 外交同盟</span>
+      <span><b style="color:#facc15">◎</b> 技术爆炸</span>
+      <span><b style="color:#94a3b8">◌</b> 静默藏城</span>
+    </div>
+  </div>
+  <aside>
+    <div class="section-title">
+      <span>四大/多族实时态势</span>
+      <span id="winnerHint" style="color:#facc15"></span>
+    </div>
+    <div id="factionList" class="faction-list"></div>
+    <div class="section-title"><span>📜 黑暗森林实时战报</span></div>
+    <div id="logBox" class="log-box"></div>
+  </aside>
+</main>
+
+<script>
+const ACTIONS = [
+  { id: "HIDE_SILENCE",      label: "静默藏城", color: "#94a3b8" },
+  { id: "SCOUT_RECON",       label: "隐蔽斥候", color: "#38bdf8" },
+  { id: "EXPAND_MINE",       label: "扩张采矿", color: "#60a5fa" },
+  { id: "TECH_EXPLOSION",    label: "技术爆炸", color: "#facc15" },
+  { id: "DIPLOMACY_ALLY",    label: "外交结盟", color: "#34d399" },
+  { id: "PREEMPTIVE_STRIKE", label: "先发打击", color: "#fb7185" }
+];
+
+const ARCHETYPES = [
+  { name: "人类边境领", color: "#38bdf8", expand: 1.00, combat: 1.00, tech: 1.00 },
+  { name: "深炉矮人",   color: "#f59e0b", expand: 0.90, combat: 1.25, tech: 1.10 },
+  { name: "星林精灵",   color: "#34d399", expand: 1.05, combat: 0.90, tech: 1.25 },
+  { name: "灰烬氏族",   color: "#f43f5e", expand: 1.25, combat: 1.15, tech: 0.85 },
+  { name: "虚空游民",   color: "#c084fc", expand: 1.10, combat: 0.95, tech: 1.15 },
+  { name: "铁誓骑士",   color: "#2dd4bf", expand: 0.95, combat: 1.20, tech: 1.05 }
+];
+
+function randn() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+class TinyMLP {
+  constructor(weights = null) {
+    this.inDim = 12; this.hidDim = 16; this.outDim = 6;
+    if (weights) {
+      this.w1 = weights.w1.map(r => [...r]);
+      this.b1 = [...weights.b1];
+      this.w2 = weights.w2.map(r => [...r]);
+      this.b2 = [...weights.b2];
+    } else {
+      this.w1 = Array.from({length: this.hidDim}, () => Array.from({length: this.inDim}, () => randn() * 0.55));
+      this.b1 = Array.from({length: this.hidDim}, () => randn() * 0.15);
+      this.w2 = Array.from({length: this.outDim}, () => Array.from({length: this.hidDim}, () => randn() * 0.55));
+      this.b2 = Array.from({length: this.outDim}, () => randn() * 0.15);
+    }
+  }
+  act(obs) {
+    const h = new Array(this.hidDim);
+    for (let i = 0; i < this.hidDim; i++) {
+      let s = this.b1[i];
+      for (let j = 0; j < this.inDim; j++) s += this.w1[i][j] * obs[j];
+      h[i] = Math.tanh(s);
+    }
+    let best = 0, bestV = -1e9;
+    for (let k = 0; k < this.outDim; k++) {
+      let s = this.b2[k];
+      for (let i = 0; i < this.hidDim; i++) s += this.w2[k][i] * h[i];
+      if (s > bestV) { bestV = s; best = k; }
+    }
+    return best;
+  }
+  mutated(sigma = 0.20) {
+    return new TinyMLP({
+      w1: this.w1.map(r => r.map(v => v + randn() * sigma)),
+      b1: this.b1.map(v => v + randn() * sigma),
+      w2: this.w2.map(r => r.map(v => v + randn() * sigma)),
+      b2: this.b2.map(v => v + randn() * sigma)
+    });
+  }
+}
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+let W = 800, H = 600;
+function resize() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  W = rect.width; H = rect.height - 34;
+  canvas.width = W; canvas.height = H;
+}
+window.addEventListener("resize", resize);
+
+let gen = 1, day = 0, maxDays = 90;
+let running = false, autoEvo = true;
+let factions = [], nodes = [], effects = [];
+let maxResources = 300, worldResources = 300;
+let eliteBrains = [];
+
+function log(msg, cls = "") {
+  const box = document.getElementById("logBox");
+  const div = document.createElement("div");
+  div.className = "log-line " + cls;
+  div.textContent = `[D${String(day).padStart(2,'0')}] ${msg}`;
+  box.prepend(div);
+  while (box.children.length > 70) box.removeChild(box.lastChild);
+}
+
+function initWorld(keepElites = false) {
+  const n = parseInt(document.getElementById("selFactions").value);
+  const resMult = parseFloat(document.getElementById("selRes").value);
+  day = 0;
+  maxResources = 24 * 10.5 * resMult;
+  worldResources = maxResources;
+  effects = [];
+  factions = [];
+  nodes = [];
+
+  const cx = W / 2, cy = H / 2;
+  const ringR = Math.min(W, H) * 0.34;
+
+  // Generate finite resource nodes (denser near center Rift Highland!)
+  const nodeCount = Math.round(28 * resMult);
+  for (let i = 0; i < nodeCount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = Math.pow(Math.random(), 0.7) * Math.min(W, H) * 0.42;
+    nodes.push({
+      x: cx + Math.cos(angle) * dist,
+      y: cy + Math.sin(angle) * dist,
+      amt: maxResources / nodeCount,
+      maxAmt: maxResources / nodeCount
+    });
+  }
+
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const arch = ARCHETYPES[i % ARCHETYPES.length];
+    let brain;
+    if (keepElites && eliteBrains.length > 0) {
+      brain = i < eliteBrains.length ? eliteBrains[i] : eliteBrains[i % eliteBrains.length].mutated(0.22);
+    } else {
+      brain = new TinyMLP();
+    }
+    const rel = {};
+    for (let j = 0; j < n; j++) if (j !== i) rel[j] = (Math.random() - 0.5) * 0.3;
+    factions.push({
+      fid: i, ...arch, brain,
+      x: cx + Math.cos(a) * ringR,
+      y: cy + Math.sin(a) * ringR,
+      alive: true, territory: 2.0, army: 16.0, resources: 28.0, tech: 1.0,
+      exposure: 0.18, lastAct: 0, known: new Set(), relations: rel
+    });
+  }
+
+  document.getElementById("logBox").innerHTML = "";
+  document.getElementById("winnerHint").textContent = "";
+  log(`第 ${gen} 世代开局：${n} 族进入有限资源沙盘 (${Math.round(maxResources)} 储量)`, "log-tech");
+  renderUI();
+}
+
+function getObs(me) {
+  const others = factions.filter(o => o.fid !== me.fid && o.alive);
+  const vis = others.filter(o => me.known.has(o.fid) || o.exposure > 0.50);
+  const maxArmy = vis.reduce((m, o) => Math.max(m, o.army), 0);
+  const maxTech = vis.reduce((m, o) => Math.max(m, o.tech), 0);
+  const avgRel = vis.length ? vis.reduce((s, o) => s + (me.relations[o.fid] || 0), 0) / vis.length : 0;
+  const allies = vis.filter(o => (me.relations[o.fid] || 0) > 0.45).length;
+  const n = Math.max(1, factions.length - 1);
+  return [
+    Math.min(1, me.territory / 12),
+    Math.min(1, me.army / 120),
+    Math.min(1, me.resources / 120),
+    Math.min(1, me.tech / 8),
+    me.exposure,
+    worldResources / Math.max(1, maxResources),
+    vis.length / n,
+    Math.min(1, maxArmy / 120),
+    Math.min(1, maxTech / 8),
+    Math.max(-1, Math.min(1, avgRel)),
+    allies / n,
+    day / maxDays
+  ];
+}
+
+function drainNearestNode(x, y, amount) {
+  let drained = 0;
+  const active = nodes.filter(nd => nd.amt > 0.2).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+  for (const nd of active) {
+    const take = Math.min(nd.amt, amount - drained);
+    nd.amt -= take;
+    drained += take;
+    if (drained >= amount - 0.01) break;
+  }
+  worldResources = Math.max(0, worldResources - drained);
+  return drained;
+}
+
+function stepDay() {
+  day++;
+  const order = factions.filter(f => f.alive).sort(() => Math.random() - 0.5);
+
+  for (const me of order) {
+    if (!me.alive) continue;
+    const act = me.brain.act(getObs(me));
+    me.lastAct = act;
+
+    const upkeep = (me.army * 0.16 + me.territory * 0.35) * (act === 0 ? 0.55 : 1.0);
+    me.resources -= upkeep;
+    if (me.resources < 0) {
+      me.army -= (1.5 + (-me.resources) * 0.45);
+      me.resources = 0;
+      if (me.army < 2.0) {
+        me.alive = false;
+        log(`💀 ${me.name} 因世界资源枯竭、军费崩盘而覆灭！`, "log-dead");
+        continue;
+      }
+    }
+
+    if (act === 0) { // HIDE_SILENCE
+      me.exposure = Math.max(0.05, me.exposure - 0.14);
+      me.resources += drainNearestNode(me.x, me.y, 3.0 + me.territory * 0.5);
+      me.army += 0.8 * me.expand;
+      effects.push({ type: "hide", x: me.x, y: me.y, color: me.color, life: 22 });
+    } else if (act === 1) { // SCOUT_RECON
+      me.exposure = Math.min(1, me.exposure + 0.04);
+      const hidden = factions.filter(o => o.fid !== me.fid && o.alive && !me.known.has(o.fid));
+      if (hidden.length) {
+        const t = hidden[Math.floor(Math.random() * hidden.length)];
+        if (Math.random() < 0.55 + t.exposure * 0.45) {
+          me.known.add(t.fid);
+          effects.push({ type: "scout", x1: me.x, y1: me.y, x2: t.x, y2: t.y, color: "#38bdf8", life: 26 });
+        }
+      }
+      me.resources += drainNearestNode(me.x, me.y, 2.5);
+    } else if (act === 2) { // EXPAND_MINE
+      me.exposure = Math.min(1, me.exposure + 0.15);
+      const got = drainNearestNode(me.x, me.y, (11.0 + me.territory * 1.3) * me.expand);
+      me.resources += got;
+      if (got > 1.0) {
+        me.territory = Math.min(16, me.territory + 0.65 * me.expand);
+        me.army += 2.8 * me.expand;
+      }
+    } else if (act === 3) { // TECH_EXPLOSION
+      if (me.resources >= 14) {
+        me.resources -= 14;
+        me.exposure = Math.min(1, me.exposure + 0.18);
+        const boom = Math.random() < 0.28;
+        me.tech = Math.min(10, me.tech + 0.7 * me.tech * (boom ? 1.8 : 1.0) * 0.35 + 0.45);
+        effects.push({ type: "tech", x: me.x, y: me.y, color: "#facc15", life: 30 });
+        if (boom) log(`⚡ ${me.name} 触发技术爆炸！科技跃升至 Lv.${me.tech.toFixed(1)}`, "log-tech");
+      }
+    } else if (act === 4) { // DIPLOMACY_ALLY
+      me.exposure = Math.min(1, me.exposure + 0.04);
+      const known = factions.filter(o => o.fid !== me.fid && o.alive && (me.known.has(o.fid) || o.exposure > 0.45));
+      if (known.length) {
+        known.sort((a, b) => a.army * a.tech - b.army * b.tech);
+        const p = known[0];
+        const prev = me.relations[p.fid] || 0;
+        me.relations[p.fid] = Math.min(1, prev + 0.25);
+        p.relations[me.fid] = Math.min(1, (p.relations[me.fid] || 0) + 0.20);
+        p.known.add(me.fid);
+        if (me.relations[p.fid] > 0.45) {
+          me.resources += 4.5; p.resources += 4.5;
+          if (prev <= 0.45) log(`🤝 ${me.name} 与 ${p.name} 缔结攻守同盟！`, "log-ally");
+        }
+      }
+    } else if (act === 5) { // PREEMPTIVE_STRIKE
+      me.exposure = Math.min(1, me.exposure + 0.22);
+      const tgts = factions.filter(o => o.fid !== me.fid && o.alive && (me.known.has(o.fid) || o.exposure > 0.45));
+      if (tgts.length) {
+        tgts.sort((a, b) => (b.resources + b.territory * 4) * (1.2 - Math.max(0, me.relations[b.fid] || 0))
+                          - (a.resources + a.territory * 4) * (1.2 - Math.max(0, me.relations[a.fid] || 0)));
+        const t = tgts[0];
+        t.known.add(me.fid);
+        me.relations[t.fid] = -1.0; t.relations[me.fid] = -1.0;
+        const allyHelp = factions.filter(o => o.alive && o.fid !== t.fid && o.fid !== me.fid && (t.relations[o.fid] || 0) > 0.45)
+          .reduce((s, o) => s + o.army * 0.25, 0);
+        const atk = me.army * (1 + me.tech * 0.45) * me.combat * (0.9 + Math.random() * 0.25);
+        const def = (t.army + allyHelp) * (1 + t.tech * 0.45) * t.combat * (1.15 - t.exposure * 0.30);
+        effects.push({ type: "strike", x1: me.x, y1: me.y, x2: t.x, y2: t.y, color: "#fb7185", life: 28 });
+
+        if (atk > def) {
+          const ratio = Math.min(0.85, (atk - def) / Math.max(1, atk));
+          t.army *= (1 - ratio); me.army *= 0.82;
+          const loot = t.resources * 0.55 + 8;
+          t.resources *= 0.45; me.resources += loot;
+          const land = Math.min(t.territory * 0.45, 2.2);
+          t.territory -= land; me.territory += land;
+          log(`⚔ ${me.name} 突袭 ${t.name} 大胜！掠夺资源 ${Math.round(loot)}`, "log-strike");
+          if (t.army < 2.5 || t.territory < 0.6) {
+            t.alive = false;
+            log(`💀 ${t.name} 在黑暗森林打击下彻底覆灭！`, "log-dead");
+          }
+        } else {
+          me.army *= 0.62; t.army *= 0.85;
+          log(`🛡 ${me.name} 强攻 ${t.name} 惨遭击退！`, "log-hide");
+        }
+      }
+    }
+  }
+
+  const alive = factions.filter(f => f.alive);
+  if (day >= maxDays || alive.length <= 1) {
+    const scored = [...factions].sort((a, b) => {
+      const sa = (a.alive ? 100 : 0) + a.territory * 4 + a.tech * 12 + a.army * 0.5;
+      const sb = (b.alive ? 100 : 0) + b.territory * 4 + b.tech * 12 + b.army * 0.5;
+      return sb - sa;
+    });
+    eliteBrains = scored.slice(0, 2).map(f => f.brain);
+    document.getElementById("winnerHint").textContent = `🏆 胜者: ${scored[0].name}`;
+    log(`🏁 第 ${gen} 世代结束！霸主：${scored[0].name} (领地 ${scored[0].territory.toFixed(1)}, 科技 ${scored[0].tech.toFixed(1)})`, "log-tech");
+    if (autoEvo) {
+      gen++;
+      setTimeout(() => initWorld(true), 600);
+    } else {
+      running = false;
+      document.getElementById("btnPlay").textContent = "▶ 开始";
+    }
+  }
+  renderUI();
+}
+
+function renderUI() {
+  document.getElementById("hudGen").textContent = gen;
+  document.getElementById("hudDay").textContent = day;
+  document.getElementById("hudAlive").textContent = factions.filter(f => f.alive).length;
+  const pct = Math.max(0, Math.round((worldResources / Math.max(1, maxResources)) * 100));
+  document.getElementById("hudRes").textContent = pct + "%";
+  document.getElementById("resFill").style.width = pct + "%";
+
+  const list = document.getElementById("factionList");
+  list.innerHTML = "";
+  for (const f of factions) {
+    const actObj = ACTIONS[f.lastAct];
+    const card = document.createElement("div");
+    card.className = "f-card" + (f.alive ? "" : " dead");
+    card.innerHTML = `
+      <div class="f-head">
+        <span class="f-name"><span class="dot" style="background:${f.color}"></span>${f.name}</span>
+        <span class="badge" style="color:${f.alive ? actObj.color : '#ef4444'}">${f.alive ? actObj.label : '已覆灭'}</span>
+      </div>
+      <div class="stats-grid">
+        <span>兵力 <b>${Math.round(f.army)}</b></span>
+        <span>科技 <b>${f.tech.toFixed(1)}</b></span>
+        <span>库存 <b>${Math.round(f.resources)}</b></span>
+        <span>暴露 <b>${Math.round(f.exposure*100)}%</b></span>
+      </div>`;
+    list.appendChild(card);
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2;
+
+  // Bounded Ash Mist frontier border
+  const borderR = Math.min(W, H) * 0.45;
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, borderR, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Central Rift Highland
+  ctx.fillStyle = "rgba(56, 189, 248, 0.06)";
+  ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#475569"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("苍穹裂隙高地", cx, cy + 4);
+
+  // Finite resource nodes
+  for (const nd of nodes) {
+    const ratio = nd.amt / Math.max(0.01, nd.maxAmt);
+    ctx.fillStyle = ratio > 0.05 ? `rgba(56, 189, 248, ${0.2 + ratio * 0.8})` : "rgba(51, 65, 85, 0.3)";
+    ctx.beginPath();
+    ctx.arc(nd.x, nd.y, 2.5 + ratio * 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Alliance lines
+  for (let i = 0; i < factions.length; i++) {
+    for (let j = i + 1; j < factions.length; j++) {
+      const a = factions[i], b = factions[j];
+      if (a.alive && b.alive && (a.relations[b.fid] || 0) > 0.45) {
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+  }
+
+  // Factions
+  for (const f of factions) {
+    if (!f.alive) {
+      ctx.fillStyle = "#334155";
+      ctx.beginPath(); ctx.arc(f.x, f.y, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#64748b"; ctx.fillText("✕ " + f.name, f.x, f.y + 20);
+      continue;
+    }
+    const rad = 14 + f.territory * 3.2;
+    // Territory aura
+    ctx.fillStyle = f.color + "22";
+    ctx.beginPath(); ctx.arc(f.x, f.y, rad, 0, Math.PI * 2); ctx.fill();
+    // Exposure warning ring
+    ctx.strokeStyle = f.exposure > 0.55 ? "#fb7185" : f.color + "aa";
+    ctx.lineWidth = 1.5 + f.exposure * 2;
+    ctx.beginPath(); ctx.arc(f.x, f.y, rad, 0, Math.PI * 2); ctx.stroke();
+    // Core citadel
+    ctx.fillStyle = f.color;
+    ctx.beginPath(); ctx.arc(f.x, f.y, 10 + Math.min(10, f.army / 15), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f8fafc"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(f.name, f.x, f.y - rad - 6);
+  }
+
+  // Dynamic battle/tech/scout effects
+  for (let i = effects.length - 1; i >= 0; i--) {
+    const e = effects[i];
+    const alpha = Math.max(0, e.life / 30);
+    if (e.type === "strike") {
+      ctx.strokeStyle = `rgba(251, 113, 133, ${alpha})`;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(e.x1, e.y1); ctx.lineTo(e.x2, e.y2); ctx.stroke();
+      ctx.fillStyle = `rgba(249, 115, 22, ${alpha})`;
+      ctx.beginPath(); ctx.arc(e.x2, e.y2, (30 - e.life) * 1.1, 0, Math.PI * 2); ctx.fill();
+    } else if (e.type === "scout") {
+      ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+      ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(e.x1, e.y1); ctx.lineTo(e.x2, e.y2); ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (e.type === "tech") {
+      ctx.strokeStyle = `rgba(250, 204, 21, ${alpha})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(e.x, e.y, 16 + (30 - e.life) * 1.8, 0, Math.PI * 2); ctx.stroke();
+    } else if (e.type === "hide") {
+      ctx.strokeStyle = `rgba(148, 163, 184, ${alpha * 0.7})`;
+      ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.arc(e.x, e.y, 24, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    e.life--;
+    if (e.life <= 0) effects.splice(i, 1);
+  }
+}
+
+let frameAcc = 0;
+function loop() {
+  if (running) {
+    const spd = parseInt(document.getElementById("selSpeed").value);
+    frameAcc += spd;
+    if (frameAcc >= 18) {
+      frameAcc = 0;
+      stepDay();
+    }
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+document.getElementById("btnPlay").onclick = () => {
+  running = !running;
+  document.getElementById("btnPlay").textContent = running ? "⏸ 暂停" : "▶ 开始";
+};
+document.getElementById("btnStep").onclick = () => { if (!running) stepDay(); };
+document.getElementById("btnReset").onclick = () => { gen = 1; eliteBrains = []; initWorld(false); };
+document.getElementById("btnAutoEvo").onclick = (e) => {
+  autoEvo = !autoEvo;
+  e.target.textContent = "🧬 自动连打演化: " + (autoEvo ? "开" : "关");
+  e.target.classList.toggle("active", autoEvo);
+};
+
+resize();
+initWorld(false);
+loop();
+</script>
+</body>
+</html>

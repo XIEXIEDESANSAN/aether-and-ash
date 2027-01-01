@@ -20,5 +20,10 @@
   "entity.relic_ruin.ashen_knight": "Ashen Knight",
   "block.relic_ruin.ashen_knight_trophy": "Ashen Knight Trophy",
   "block.relic_ruin.cinder_warden_trophy": "Cinder Warden Trophy",
-  "block.relic_ruin.sovereign_trophy": "Sovereign Trophy"
+  "block.relic_ruin.sovereign_trophy": "Sovereign Trophy",
+  "item.relic_ruin.frontier_rift_key": "Frontier Rift Key",
+  "item.relic_ruin.frontier_war_map": "Frontier War Map",
+  "block.relic_ruin.temp_scaffold": "Temporary Ash Scaffold",
+  "entity.relic_ruin.frontier_vanguard": "Human Frontier Vanguard",
+  "entity.relic_ruin.ash_raider": "Ash Clan Raider"
 }

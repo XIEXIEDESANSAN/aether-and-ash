@@ -19,6 +19,8 @@ public class RelicRuinClient implements ClientModInitializer {
     private static final Identifier KNIGHT_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/ashen_knight.png");
     private static final Identifier ARTIFICER_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/wandering_artificer.png");
     private static final Identifier RANGER_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/frontier_ranger.png");
+    private static final Identifier VANGUARD_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/frontier_vanguard.png");
+    private static final Identifier RAIDER_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/ash_raider.png");
     private static final Identifier SCHOLAR_TEX = new Identifier(RelicRuinMod.MOD_ID, "textures/entity/arcane_scholar.png");
 
     private static <T extends MobEntity> BipedEntityRenderer<T, BipedEntityModel<T>> createArmoredRenderer(
@@ -69,6 +71,8 @@ public class RelicRuinClient implements ClientModInitializer {
         EntityRendererRegistry.register(RelicRuinMod.FRONTIER_RANGER, ctx ->
                 createArmoredRenderer(ctx, RANGER_TEX, 0.5f, 1.0f));
 
+        EntityRendererRegistry.register(RelicRuinMod.FRONTIER_VANGUARD, ctx -> createArmoredRenderer(ctx, VANGUARD_TEX, 0.5f, 1.0f));
+        EntityRendererRegistry.register(RelicRuinMod.ASH_RAIDER, ctx -> createArmoredRenderer(ctx, RAIDER_TEX, 0.5f, 1.0f));
         EntityRendererRegistry.register(RelicRuinMod.ARCANE_SCHOLAR, ctx ->
                 createArmoredRenderer(ctx, SCHOLAR_TEX, 0.5f, 1.0f));
     }

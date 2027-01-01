@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "AVA",
+    " C "
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:aether_shard"
+    },
+    "V": {
+      "item": "aether_core:voidglass_shard"
+    },
+    "C": {
+      "item": "aether_core:cindersteel_ingot"
+    }
+  },
+  "result": {
+    "item": "relic_ruin:frontier_rift_key",
+    "count": 1
+  }
+}
