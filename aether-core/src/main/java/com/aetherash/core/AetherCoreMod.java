@@ -108,6 +108,7 @@ public class AetherCoreMod implements ModInitializer {
     public static final Item WIND_AMBER_CHARM = registerItem("wind_amber_charm", new OffhandCharmItems.CharmItem("副手遗物：置于副手时常驻【速度 I】与【跳跃提升 I】", Formatting.YELLOW, new FabricItemSettings().maxCount(1)));
     public static final Item EMBER_HEART_CHARM = registerItem("ember_heart_charm", new OffhandCharmItems.CharmItem("副手遗物：置于副手时常驻【防火】", Formatting.GOLD, new FabricItemSettings().maxCount(1)));
     public static final Item AETHER_WARD_CHARM = registerItem("aether_ward_charm", new OffhandCharmItems.CharmItem("副手遗物：置于副手时每20秒自动刷新【伤害吸收 I】护盾", Formatting.AQUA, new FabricItemSettings().maxCount(1)));
+    public static final Item NEON_CAT_BELL = registerItem("neon_cat_bell", new OffhandCharmItems.NeonCatBellItem(new FabricItemSettings().maxCount(1)));
     public static final Item TEMPERED_COPPER_PICKAXE = registerItem("tempered_copper_pickaxe", new PickaxeItem(AetherToolMaterials.TEMPERED_COPPER, 1, -2.8F, new FabricItemSettings()));
     public static final Item ASH_IRON_SWORD = registerItem("ash_iron_sword", new SwordItem(AetherToolMaterials.ASH_IRON, 3, -2.4F, new FabricItemSettings()));
     public static final Item ASH_IRON_PICKAXE = registerItem("ash_iron_pickaxe", new PickaxeItem(AetherToolMaterials.ASH_IRON, 1, -2.8F, new FabricItemSettings()));
@@ -185,6 +186,7 @@ public class AetherCoreMod implements ModInitializer {
                     entries.add(WIND_AMBER_CHARM);
                     entries.add(EMBER_HEART_CHARM);
                     entries.add(AETHER_WARD_CHARM);
+                    entries.add(NEON_CAT_BELL);
                     entries.add(TEMPERED_COPPER_PICKAXE);
                     entries.add(ASH_IRON_SWORD);
                     entries.add(ASH_IRON_PICKAXE);
@@ -338,10 +340,12 @@ public class AetherCoreMod implements ModInitializer {
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 60, 0, true, false));
                 } else if (off.isOf(AETHER_WARD_CHARM) && t % 400 == 0) {
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 420, 0, true, false));
+                } else if (off.isOf(NEON_CAT_BELL)) {
+                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 260, 0, true, false));
                 }
             }
         });
 
-        LOGGER.info("[Aether Core v5.0] Initialized successfully.");
+        LOGGER.info("[Aether Core v5.1] Initialized successfully.");
     }
 }

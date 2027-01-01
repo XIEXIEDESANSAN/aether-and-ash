@@ -26,7 +26,7 @@ public class AetherCodexScreen extends Screen {
 
     private static final String[][] PAGES = {
             {
-                    "欢迎来到《苍穹与灰烬》1.20.1 硬核轻科技轻魔法套件 (v5.0.1 精修版)！",
+                    "欢迎来到《苍穹与灰烬》1.20.1 硬核轻科技轻魔法套件 (v5.1.0 精修版)！",
                     "• 苍穹矿石生成于主世界 Y=-58 ~ 20，需铁镐及以上开采。",
                     "• 每第 7 夜触发【猩红蚀月】：敌怪大幅强化且无法睡觉，40%掉【猩红结晶】。",
                     "• 按 L 键可随时查看内置的 23 节点【苍穹与灰烬】进度指引树！",
@@ -107,7 +107,7 @@ public class AetherCodexScreen extends Screen {
     };
 
     public AetherCodexScreen() {
-        super(Text.literal("苍穹秘典 (Aether Codex v5.0.1)"));
+        super(Text.literal("苍穹秘典 (Aether Codex v5.1.0)"));
     }
 
     @Override

@@ -135,7 +135,8 @@ public class FrontierNpcEntities {
             return new String[]{
                     "§6[流浪魔导工匠] §f想把原版铜铁锻出魔导威力？看看我的货架吧！",
                     "§6[流浪魔导工匠] §f装备快坏了别扔，对着魔导修补台潜行右键能一键全修！",
-                    "§6[流浪魔导工匠] §f我长期收购原版铜锭和煤炭，换绿宝石和前期神器很划算！"
+                    "§6[流浪魔导工匠] §f我长期收购原版铜锭和煤炭，换绿宝石和前期神器很划算！",
+                    "§6[流浪魔导工匠] §f嘘……听说最近群里都在问「小氖猫是啥 mod」？我这儿藏着一只会发光的猫咪铃铛！"
             };
         }
 
@@ -157,6 +158,7 @@ public class FrontierNpcEntities {
             list.add(new TradeOffer(new ItemStack(Items.EMERALD, 12), new ItemStack(AetherTechMod.GRAPPLING_HOOK, 1), 4, 8, 0.05f));
             list.add(new TradeOffer(new ItemStack(Items.EMERALD, 14), new ItemStack(AetherTechMod.ORE_SCANNER, 1), 4, 8, 0.05f));
             list.add(new TradeOffer(new ItemStack(AetherCoreMod.CRIMSON_SHARD, 2), new ItemStack(Items.EMERALD, 5), 12, 4, 0.05f));
+            list.add(new TradeOffer(new ItemStack(Items.EMERALD, 8), new ItemStack(Items.GOLD_INGOT, 2), new ItemStack(AetherCoreMod.NEON_CAT_BELL, 1), 2, 10, 0.05f));
             return list;
         }
     }

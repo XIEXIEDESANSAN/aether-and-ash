@@ -99,6 +99,7 @@ public class RuinStructureFeature extends Feature<DefaultFeatureConfig> {
             if (rand.nextFloat() < 0.55f) chest.setStack(5, new ItemStack(Items.EMERALD, 3 + rand.nextInt(5)));
             if (rand.nextFloat() < 0.30f) chest.setStack(6, new ItemStack(AetherCoreMod.FRONTIER_COMPASS, 1));
             if (rand.nextFloat() < 0.25f) chest.setStack(7, new ItemStack(AetherCoreMod.EXPLORER_LANTERN, 1));
+            if (rand.nextFloat() < 0.08f) chest.setStack(8, new ItemStack(AetherCoreMod.NEON_CAT_BELL, 1));
         }
     }
 
@@ -111,6 +112,7 @@ public class RuinStructureFeature extends Feature<DefaultFeatureConfig> {
             if (rand.nextFloat() < 0.55f) chest.setStack(3, new ItemStack(AetherCoreMod.CINDERSTEEL_INGOT, 1 + rand.nextInt(3)));
             if (rand.nextFloat() < 0.40f) chest.setStack(4, new ItemStack(AetherCoreMod.VOIDGLASS_SHARD, 1 + rand.nextInt(2)));
             if (rand.nextFloat() < 0.35f) chest.setStack(5, new ItemStack(Items.EMERALD, 4 + rand.nextInt(6)));
+            if (rand.nextFloat() < 0.14f) chest.setStack(6, new ItemStack(AetherCoreMod.NEON_CAT_BELL, 1));
         }
     }
 

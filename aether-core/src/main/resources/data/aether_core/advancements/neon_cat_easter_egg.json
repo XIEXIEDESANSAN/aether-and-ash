@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "aether_core:neon_cat_bell"
+    },
+    "title": "小氖猫是啥 mod？",
+    "description": "从流浪魔导工匠的稀有交易或遗迹宝箱中发现隐藏彩蛋【小氖猫的发光铃铛】",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "has_bell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_core:neon_cat_bell"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "aether_core:root",
+  "rewards": {
+    "experience": 88
+  }
+}
