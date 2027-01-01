@@ -203,6 +203,7 @@ public class RelicRuinMod implements ModInitializer {
         BossArenaManager.registerEvents();
         VillageFortifier.registerEvents();
         FrontierDimensionManager.registerEvents();
-        LOGGER.info("[Relic & Ruin v7.0] Initialized successfully (Ashen Frontier + Dark Forest AI).");
+        FrontierCommands.register();
+        LOGGER.info("[Relic & Ruin v7.0.1] Initialized successfully (Ashen Frontier + Dark Forest AI).");
     }
 }

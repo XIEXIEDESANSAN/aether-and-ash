@@ -82,7 +82,9 @@ public class TacticalSquadEntity extends HostileEntity {
         this.goalSelector.add(5, new WanderAroundFarGoal(this, 0.85));
         this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 12.0f));
         this.targetSelector.add(1, new RevengeGoal(this));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        this.targetSelector.add(2, new ActiveTargetGoal<>(this, TacticalSquadEntity.class, 10, true, false,
+                other -> other.getClass() != this.getClass()));
+        this.targetSelector.add(3, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
     }
 
     @Override
