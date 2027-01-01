@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CBC",
+    "BMB",
+    "CBC"
+  ],
+  "key": {
+    "C": {
+      "item": "aether_core:cindersteel_ingot"
+    },
+    "B": {
+      "item": "minecraft:blaze_rod"
+    },
+    "M": {
+      "item": "minecraft:magma_cream"
+    }
+  },
+  "result": {
+    "item": "aether_core:nether_stride_charm",
+    "count": 1
+  }
+}

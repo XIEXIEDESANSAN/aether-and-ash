@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "aether_tech:aether_item_conduit"
+    },
+    "title": "轻工业物流",
+    "description": "制作【魔导物品导管】或【自动农田收割塔】，搭起基地自动化补给线",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_tech": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_tech:aether_item_conduit",
+              "aether_tech:aether_harvester"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "aether_core:build_arcane_crusher",
+  "rewards": {
+    "experience": 50
+  }
+}

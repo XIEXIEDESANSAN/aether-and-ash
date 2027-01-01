@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "aether_tech:block/aether_item_conduit"
+    },
+    "facing=south": {
+      "model": "aether_tech:block/aether_item_conduit",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "aether_tech:block/aether_item_conduit",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "aether_tech:block/aether_item_conduit",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "aether_tech:block/aether_item_conduit",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "aether_tech:block/aether_item_conduit",
+      "x": 90
+    }
+  }
+}

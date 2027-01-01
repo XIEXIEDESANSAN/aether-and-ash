@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "aether_core:void_anchor_charm"
+    },
+    "title": "跨界旅者",
+    "description": "获得下界【余烬踏火护符】或末地【虚空锚定护符】",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_dim_charm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "aether_core:void_anchor_charm",
+              "aether_core:nether_stride_charm"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "aether_core:craft_offhand_charm",
+  "rewards": {
+    "experience": 80
+  }
+}

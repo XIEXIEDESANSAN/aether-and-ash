@@ -93,8 +93,24 @@ public class RelicRuinMod implements ModInitializer {
 
     public static final Feature<DefaultFeatureConfig> RUIN_FEATURE = Registry.register(
             Registries.FEATURE, new Identifier(MOD_ID, "ruin_structure"), new RuinStructureFeature());
+    public static final Feature<DefaultFeatureConfig> NETHER_WATCHTOWER_FEATURE = Registry.register(
+            Registries.FEATURE, new Identifier(MOD_ID, "nether_watchtower"), new DimensionRuinFeatures.NetherWatchtowerFeature());
+    public static final Feature<DefaultFeatureConfig> END_OBELISK_FEATURE = Registry.register(
+            Registries.FEATURE, new Identifier(MOD_ID, "end_void_obelisk"), new DimensionRuinFeatures.EndVoidObeliskFeature());
+    public static final Feature<DefaultFeatureConfig> AETHER_CAVERN_FEATURE = Registry.register(
+            Registries.FEATURE, new Identifier(MOD_ID, "aether_crystal_cavern"), new DimensionRuinFeatures.AetherCrystalCavernFeature());
+    public static final Feature<DefaultFeatureConfig> ASHEN_MINE_FEATURE = Registry.register(
+            Registries.FEATURE, new Identifier(MOD_ID, "ashen_mine_vault"), new DimensionRuinFeatures.AshenMineVaultFeature());
     public static final RegistryKey<PlacedFeature> RUIN_PLACED_KEY = RegistryKey.of(
             RegistryKeys.PLACED_FEATURE, new Identifier(MOD_ID, "ruin_structure"));
+    public static final RegistryKey<PlacedFeature> NETHER_WATCHTOWER_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE, new Identifier(MOD_ID, "nether_watchtower"));
+    public static final RegistryKey<PlacedFeature> END_OBELISK_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE, new Identifier(MOD_ID, "end_void_obelisk"));
+    public static final RegistryKey<PlacedFeature> AETHER_CAVERN_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE, new Identifier(MOD_ID, "aether_crystal_cavern"));
+    public static final RegistryKey<PlacedFeature> ASHEN_MINE_PLACED_KEY = RegistryKey.of(
+            RegistryKeys.PLACED_FEATURE, new Identifier(MOD_ID, "ashen_mine_vault"));
 
     private static Block regBlock(String name, Block b) {
         Identifier id = new Identifier(MOD_ID, name);

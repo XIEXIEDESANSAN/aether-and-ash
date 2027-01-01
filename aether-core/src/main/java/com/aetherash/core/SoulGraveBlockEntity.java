@@ -52,6 +52,7 @@ public class SoulGraveBlockEntity extends BlockEntity {
     @Override
     protected void writeNbt(NbtCompound nbt) {
         super.writeNbt(nbt);
+        nbt.putInt("SchemaVersion", 1);
         Inventories.writeNbt(nbt, items);
         nbt.putString("OwnerName", ownerName);
         if (ownerUuid != null) nbt.putUuid("OwnerUuid", ownerUuid);

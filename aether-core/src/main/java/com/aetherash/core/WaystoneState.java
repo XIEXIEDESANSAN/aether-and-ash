@@ -43,6 +43,7 @@ public class WaystoneState extends PersistentState {
             BlockPos p = e.getValue();
             map.putIntArray(e.getKey().toString(), new int[]{p.getX(), p.getY(), p.getZ()});
         }
+        nbt.putInt("SchemaVersion", 1);
         nbt.put("Waystones", map);
         return nbt;
     }

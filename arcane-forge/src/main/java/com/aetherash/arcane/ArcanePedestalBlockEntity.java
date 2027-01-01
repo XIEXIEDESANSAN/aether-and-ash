@@ -34,6 +34,7 @@ public class ArcanePedestalBlockEntity extends BlockEntity {
     @Override
     protected void writeNbt(NbtCompound nbt) {
         super.writeNbt(nbt);
+        nbt.putInt("SchemaVersion", 1);
         if (!heldItem.isEmpty()) {
             nbt.put("HeldItem", heldItem.writeNbt(new NbtCompound()));
         }

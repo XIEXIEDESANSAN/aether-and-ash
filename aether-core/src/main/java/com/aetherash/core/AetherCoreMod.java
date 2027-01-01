@@ -122,6 +122,8 @@ public class AetherCoreMod implements ModInitializer {
     public static final Item EMBER_HEART_CHARM = registerItem("ember_heart_charm", new OffhandCharmItems.CharmItem("副手遗物：置于副手时常驻【防火】", Formatting.GOLD, new FabricItemSettings().maxCount(1)));
     public static final Item AETHER_WARD_CHARM = registerItem("aether_ward_charm", new OffhandCharmItems.CharmItem("副手遗物：置于副手时每20秒自动刷新【伤害吸收 I】护盾", Formatting.AQUA, new FabricItemSettings().maxCount(1)));
     public static final Item NEON_CAT_BELL = registerItem("neon_cat_bell", new OffhandCharmItems.NeonCatBellItem(new FabricItemSettings().maxCount(1)));
+    public static final Item VOID_ANCHOR_CHARM = registerItem("void_anchor_charm", new OffhandCharmItems.CharmItem("跨维度副手遗物：坠入虚空时自动向上传送并给予缓降（90秒冷却）", Formatting.DARK_PURPLE, new FabricItemSettings().maxCount(1)));
+    public static final Item NETHER_STRIDE_CHARM = registerItem("nether_stride_charm", new OffhandCharmItems.CharmItem("跨维度副手遗物：在下界或着火时自动赋予【防火】与【速度 I】", Formatting.GOLD, new FabricItemSettings().maxCount(1)));
     public static final Item TEMPERED_COPPER_PICKAXE = registerItem("tempered_copper_pickaxe", new PickaxeItem(AetherToolMaterials.TEMPERED_COPPER, 1, -2.8F, new FabricItemSettings()));
     public static final Item ASH_IRON_SWORD = registerItem("ash_iron_sword", new SwordItem(AetherToolMaterials.ASH_IRON, 3, -2.4F, new FabricItemSettings()));
     public static final Item ASH_IRON_PICKAXE = registerItem("ash_iron_pickaxe", new PickaxeItem(AetherToolMaterials.ASH_IRON, 1, -2.8F, new FabricItemSettings()));
@@ -203,6 +205,8 @@ public class AetherCoreMod implements ModInitializer {
                     entries.add(EMBER_HEART_CHARM);
                     entries.add(AETHER_WARD_CHARM);
                     entries.add(NEON_CAT_BELL);
+                    entries.add(VOID_ANCHOR_CHARM);
+                    entries.add(NETHER_STRIDE_CHARM);
                     entries.add(TEMPERED_COPPER_PICKAXE);
                     entries.add(ASH_IRON_SWORD);
                     entries.add(ASH_IRON_PICKAXE);
@@ -264,9 +268,19 @@ public class AetherCoreMod implements ModInitializer {
                 }
             } else if (state.isActive() && !state.isForced() && !isNight) {
                 state.setActive(false);
+                int kills = state.getNightKills();
+                int req = AetherConfig.get().bloodMoonRewardKills;
+                boolean rewarded = kills >= req;
                 for (ServerPlayerEntity p : world.getServer().getPlayerManager().getPlayerList()) {
-                    p.sendMessage(Text.literal("§6[猩红蚀月退散] §7黎明破晓，暗夜威胁暂时平息。"), false);
+                    if (rewarded && state.getNightParticipants().contains(p.getUuid())) {
+                        p.getInventory().offerOrDrop(new ItemStack(CRIMSON_SHARD, 2));
+                        p.getInventory().offerOrDrop(new ItemStack(net.minecraft.item.Items.EMERALD, 4));
+                        p.sendMessage(Text.literal("§6[猩红守夜凯旋] §f全服共斩杀 §e" + kills + " §f只强化敌怪！已发放守夜补给（2猩红结晶 + 4绿宝石）。"), false);
+                    } else {
+                        p.sendMessage(Text.literal("§6[猩红蚀月退散] §7黎明破晓，暗夜威胁暂时平息。（今晚守夜斩杀: " + kills + "/" + req + "）"), false);
+                    }
                 }
+                state.resetNightProgress();
             }
 
             if (state.isActive() && world.getTime() % 40 == 0) {
@@ -345,6 +359,14 @@ public class AetherCoreMod implements ModInitializer {
                 if (entity.getRandom().nextFloat() < 0.40f) {
                     entity.dropStack(new ItemStack(CRIMSON_SHARD, 1));
                 }
+                if (damageSource.getAttacker() instanceof ServerPlayerEntity killer && entity.getWorld().getServer() != null) {
+                    BloodMoonState st = BloodMoonState.get(entity.getWorld().getServer().getOverworld());
+                    int count = st.recordNightKill(killer.getUuid());
+                    int req = AetherConfig.get().bloodMoonRewardKills;
+                    if (count <= req) {
+                        killer.sendMessage(Text.literal("§c[猩红守夜] §f今晚守夜进度：§e" + count + "/" + req), true);
+                    }
+                }
             }
         });
 
@@ -420,10 +442,24 @@ public class AetherCoreMod implements ModInitializer {
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 420, 0, true, false));
                 } else if (off.isOf(NEON_CAT_BELL)) {
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 260, 0, true, false));
+                } else if (off.isOf(NETHER_STRIDE_CHARM)) {
+                    if (p.getWorld().getRegistryKey() == World.NETHER || p.isOnFire()) {
+                        p.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 80, 0, true, false));
+                        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 80, 0, true, false));
+                    }
+                } else if (off.isOf(VOID_ANCHOR_CHARM)) {
+                    if (p.getY() < p.getWorld().getBottomY() - 2 && !p.getItemCooldownManager().isCoolingDown(VOID_ANCHOR_CHARM)) {
+                        p.fallDistance = 0f;
+                        p.requestTeleport(p.getX(), 82.0, p.getZ());
+                        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 200, 0, true, true));
+                        p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 100, 1, true, true));
+                        p.getItemCooldownManager().set(VOID_ANCHOR_CHARM, 1800);
+                        p.sendMessage(Text.literal("§5[虚空锚定护符] §f已将你从虚空深渊拉回安全高度！（冷却90秒）"), true);
+                    }
                 }
             }
         });
 
-        LOGGER.info("[Aether Core v5.2] Initialized successfully.");
+        LOGGER.info("[Aether Core v6.0] Initialized successfully.");
     }
 }

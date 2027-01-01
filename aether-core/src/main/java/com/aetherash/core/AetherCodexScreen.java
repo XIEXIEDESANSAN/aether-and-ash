@@ -9,7 +9,8 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class AetherCodexScreen extends Screen {
-    private int page = 0;
+    private static int lastPage = 0;
+    private int page = lastPage;
 
     private static final String[] TITLES = {
             "一、世界铁律与猩红蚀月",
@@ -21,15 +22,15 @@ public class AetherCodexScreen extends Screen {
             "七、魔导工坊：符文祭坛全8种仪式",
             "八、齿轮动力：苍穹机械与修补台",
             "九、古墓小Boss与双终局Boss攻略",
-            "十、性能监控、指令与优化Mod适配"
+            "十、跨维度遗迹、轻工业物流与开服配置"
     };
 
     private static final String[][] PAGES = {
             {
-                    "欢迎来到《苍穹与灰烬》1.20.1 硬核轻科技轻魔法套件 (v5.2.0 精修版)！",
+                    "欢迎来到《苍穹与灰烬》1.20.1 硬核轻科技轻魔法套件 (v6.0.0 精修版)！",
                     "• 苍穹矿石生成于主世界 Y=-58 ~ 20，需铁镐及以上开采。",
                     "• 每第 7 夜触发【猩红蚀月】：敌怪大幅强化且无法睡觉，40%掉【猩红结晶】。",
-                    "• 按 L 键可随时查看内置的 23 节点【苍穹与灰烬】进度指引树！",
+                    "• 按 L 键可随时查看内置的 27 节点【苍穹与灰烬】进度指引树！",
                     "• 零刷级数值树，全靠探索地标、机制反制、轻科技产线与多人配合通关。"
             },
             {
@@ -107,7 +108,7 @@ public class AetherCodexScreen extends Screen {
     };
 
     public AetherCodexScreen() {
-        super(Text.literal("苍穹秘典 (Aether Codex v5.2.0)"));
+        super(Text.literal("苍穹秘典 (Aether Codex v6.0.0)"));
     }
 
     @Override
@@ -115,11 +116,11 @@ public class AetherCodexScreen extends Screen {
         int cx = this.width / 2;
         int cy = this.height / 2;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("< 上一章"), b -> {
-            if (page > 0) page--;
+            if (page > 0) { page--; lastPage = page; }
         }).dimensions(cx - 160, cy + 84, 74, 20).build());
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("下一章 >"), b -> {
-            if (page < TITLES.length - 1) page++;
+            if (page < TITLES.length - 1) { page++; lastPage = page; }
         }).dimensions(cx + 86, cy + 84, 74, 20).build());
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("关闭"), b -> this.close())

@@ -41,6 +41,8 @@ public class AetherTechMod implements ModInitializer {
     public static BlockEntityType<AetherTurretBlock.AetherTurretBlockEntity> TURRET_BE;
     public static BlockEntityType<AetherXpObeliskBlock.XpObeliskBlockEntity> XP_OBELISK_BE;
     public static BlockEntityType<AetherMagnetPedestalBlock.MagnetPedestalBlockEntity> MAGNET_BE;
+    public static BlockEntityType<AetherItemConduitBlock.ItemConduitBlockEntity> ITEM_CONDUIT_BE;
+    public static BlockEntityType<AetherHarvesterBlock.HarvesterBlockEntity> HARVESTER_BE;
 
     public static final Block AETHER_DYNAMO = regBlock("aether_dynamo",
             new TechMachineBlock(FabricBlockSettings.create().strength(4.5f, 8.0f).requiresTool().luminance(6).sounds(BlockSoundGroup.METAL),
@@ -61,6 +63,10 @@ public class AetherTechMod implements ModInitializer {
             new AetherMagnetPedestalBlock(FabricBlockSettings.create().strength(4.0f, 8.0f).requiresTool().nonOpaque().luminance(6).sounds(BlockSoundGroup.METAL)));
     public static final Block AETHER_CONDUIT = regBlock("aether_conduit",
             new Block(FabricBlockSettings.create().strength(2.0f, 4.0f).requiresTool().nonOpaque().sounds(BlockSoundGroup.METAL)));
+    public static final Block AETHER_ITEM_CONDUIT = regBlock("aether_item_conduit",
+            new AetherItemConduitBlock(FabricBlockSettings.create().strength(2.5f, 5.0f).requiresTool().nonOpaque().sounds(BlockSoundGroup.METAL)));
+    public static final Block AETHER_HARVESTER = regBlock("aether_harvester",
+            new AetherHarvesterBlock(FabricBlockSettings.create().strength(4.0f, 8.0f).requiresTool().nonOpaque().luminance(5).sounds(BlockSoundGroup.METAL)));
 
     public static final Item CRUSHED_IRON = regItem("crushed_iron", new Item(new FabricItemSettings()));
     public static final Item CRUSHED_GOLD = regItem("crushed_gold", new Item(new FabricItemSettings()));
@@ -98,6 +104,10 @@ public class AetherTechMod implements ModInitializer {
                 FabricBlockEntityTypeBuilder.create(AetherXpObeliskBlock.XpObeliskBlockEntity::new, AETHER_XP_OBELISK).build());
         MAGNET_BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "aether_magnet_pedestal"),
                 FabricBlockEntityTypeBuilder.create(AetherMagnetPedestalBlock.MagnetPedestalBlockEntity::new, AETHER_MAGNET_PEDESTAL).build());
+        ITEM_CONDUIT_BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "aether_item_conduit"),
+                FabricBlockEntityTypeBuilder.create(AetherItemConduitBlock.ItemConduitBlockEntity::new, AETHER_ITEM_CONDUIT).build());
+        HARVESTER_BE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "aether_harvester"),
+                FabricBlockEntityTypeBuilder.create(AetherHarvesterBlock.HarvesterBlockEntity::new, AETHER_HARVESTER).build());
 
         ItemGroupEvents.modifyEntriesEvent(AetherCoreMod.AETHER_TAB_KEY).register(entries -> {
             entries.add(TECH_FRAME);
@@ -110,6 +120,8 @@ public class AetherTechMod implements ModInitializer {
             entries.add(REPAIR_PEDESTAL);
             entries.add(AETHER_XP_OBELISK);
             entries.add(AETHER_MAGNET_PEDESTAL);
+            entries.add(AETHER_ITEM_CONDUIT);
+            entries.add(AETHER_HARVESTER);
             entries.add(CRUSHED_IRON);
             entries.add(CRUSHED_GOLD);
             entries.add(CRUSHED_COPPER);

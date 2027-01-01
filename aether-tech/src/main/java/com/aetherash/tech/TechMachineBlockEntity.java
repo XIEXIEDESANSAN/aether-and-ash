@@ -282,6 +282,7 @@ public class TechMachineBlockEntity extends BlockEntity implements Inventory, Na
     @Override
     protected void writeNbt(NbtCompound nbt) {
         super.writeNbt(nbt);
+        nbt.putInt("SchemaVersion", 1);
         Inventories.writeNbt(nbt, items);
         nbt.putInt("Energy", energy);
         nbt.putInt("Progress", progress);

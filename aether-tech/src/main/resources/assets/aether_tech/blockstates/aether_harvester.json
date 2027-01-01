@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "aether_tech:block/aether_harvester"
+    }
+  }
+}

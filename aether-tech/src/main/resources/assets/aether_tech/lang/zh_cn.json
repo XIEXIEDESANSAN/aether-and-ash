@@ -17,5 +17,7 @@
   "container.aether_tech.machine": "魔导机械终端",
   "block.aether_tech.repair_pedestal": "魔导修补台",
   "block.aether_tech.aether_xp_obelisk": "苍穹经验塔",
-  "block.aether_tech.aether_magnet_pedestal": "以太磁吸收集塔"
+  "block.aether_tech.aether_magnet_pedestal": "以太磁吸收集塔",
+  "block.aether_tech.aether_item_conduit": "魔导物品导管",
+  "block.aether_tech.aether_harvester": "自动农田收割塔"
 }

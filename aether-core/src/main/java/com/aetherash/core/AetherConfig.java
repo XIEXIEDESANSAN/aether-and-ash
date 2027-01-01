@@ -11,13 +11,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class AetherConfig {
+    public static final int CURRENT_CONFIG_VERSION = 2;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("aether-ash.json");
     private static AetherConfig INSTANCE = new AetherConfig();
 
+    public int configVersion = CURRENT_CONFIG_VERSION;
     public boolean enableSoulGrave = true;
     public boolean enableBloodMoon = true;
     public int bloodMoonIntervalDays = 7;
+    public int bloodMoonRewardKills = 8;
     public double bossHealthMultiplier = 1.0;
     public double flareBuffRadius = 48.0;
     public int flareBuffSeconds = 20;
@@ -31,7 +34,9 @@ public class AetherConfig {
             try (Reader r = Files.newBufferedReader(CONFIG_PATH)) {
                 AetherConfig loaded = GSON.fromJson(r, AetherConfig.class);
                 if (loaded != null) {
+                    loaded.configVersion = CURRENT_CONFIG_VERSION;
                     if (loaded.bloodMoonIntervalDays < 1) loaded.bloodMoonIntervalDays = 7;
+                    if (loaded.bloodMoonRewardKills < 1) loaded.bloodMoonRewardKills = 8;
                     if (loaded.bossHealthMultiplier < 0.25) loaded.bossHealthMultiplier = 0.25;
                     if (loaded.bossHealthMultiplier > 10.0) loaded.bossHealthMultiplier = 10.0;
                     if (loaded.flareBuffRadius < 8.0) loaded.flareBuffRadius = 8.0;

@@ -13,5 +13,7 @@ public class AetherTechClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlock(AetherTechMod.AETHER_CONDUIT, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(AetherTechMod.AETHER_XP_OBELISK, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(AetherTechMod.AETHER_MAGNET_PEDESTAL, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(AetherTechMod.AETHER_ITEM_CONDUIT, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(AetherTechMod.AETHER_HARVESTER, RenderLayer.getCutout());
     }
 }

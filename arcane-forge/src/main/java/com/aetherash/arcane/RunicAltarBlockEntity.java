@@ -164,6 +164,7 @@ public class RunicAltarBlockEntity extends BlockEntity {
     @Override
     protected void writeNbt(NbtCompound nbt) {
         super.writeNbt(nbt);
+        nbt.putInt("SchemaVersion", 1);
         if (!centerItem.isEmpty()) nbt.put("CenterItem", centerItem.writeNbt(new NbtCompound()));
         if (!pendingResult.isEmpty()) nbt.put("PendingResult", pendingResult.writeNbt(new NbtCompound()));
         nbt.putInt("RitualTicks", ritualTicks);

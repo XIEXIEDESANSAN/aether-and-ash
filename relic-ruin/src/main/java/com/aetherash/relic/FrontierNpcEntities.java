@@ -207,6 +207,8 @@ public class FrontierNpcEntities {
             list.add(new TradeOffer(new ItemStack(Items.EMERALD, 8), new ItemStack(WildsPerilMod.AETHER_FLASK, 1), 4, 6, 0.05f));
             list.add(new TradeOffer(new ItemStack(WildsPerilMod.SHADOW_SINEW, 2), new ItemStack(Items.EMERALD, 4), 12, 4, 0.05f));
             list.add(new TradeOffer(new ItemStack(WildsPerilMod.VENOMOUS_GLAND, 2), new ItemStack(Items.EMERALD, 5), 12, 4, 0.05f));
+            list.add(new TradeOffer(new ItemStack(WildsPerilMod.SHADOW_SINEW, 3), new ItemStack(AetherCoreMod.RALLY_FLARE, 4), 12, 4, 0.05f));
+            list.add(new TradeOffer(new ItemStack(WildsPerilMod.CINDER_CORE, 2), new ItemStack(Items.EMERALD, 6), new ItemStack(AetherCoreMod.NETHER_STRIDE_CHARM, 1), 3, 10, 0.05f));
             return list;
         }
     }
@@ -241,6 +243,7 @@ public class FrontierNpcEntities {
             list.add(new TradeOffer(new ItemStack(Items.EMERALD, 14), new ItemStack(AetherCoreMod.AETHER_WARD_CHARM, 1), 3, 8, 0.05f));
             list.add(new TradeOffer(new ItemStack(Items.EMERALD, 12), new ItemStack(ArcaneForgeMod.RUNIC_CATALYST, 1), 8, 6, 0.05f));
             list.add(new TradeOffer(new ItemStack(AetherCoreMod.CRIMSON_SHARD, 4), new ItemStack(AetherCoreMod.AETHERIUM_INGOT, 1), 6, 8, 0.05f));
+            list.add(new TradeOffer(new ItemStack(AetherCoreMod.VOIDGLASS_SHARD, 6), new ItemStack(Items.EMERALD, 8), new ItemStack(AetherCoreMod.VOID_ANCHOR_CHARM, 1), 3, 12, 0.05f));
             return list;
         }
     }

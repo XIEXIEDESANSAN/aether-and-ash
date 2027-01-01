@@ -53,5 +53,7 @@
   "item.aether_core.cinder_shortbow": "Cinder Shortbow",
   "item.aether_core.neon_cat_bell": "Neon Cat's Glowing Bell",
   "block.aether_core.soul_grave": "Aether Soul Grave",
-  "item.aether_core.rally_flare": "Rally Signal Flare"
+  "item.aether_core.rally_flare": "Rally Signal Flare",
+  "item.aether_core.void_anchor_charm": "Void Anchor Charm",
+  "item.aether_core.nether_stride_charm": "Nether Stride Charm"
 }

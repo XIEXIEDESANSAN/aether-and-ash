@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CHC",
+    "AFA",
+    "IRI"
+  ],
+  "key": {
+    "C": {
+      "item": "aether_core:tempered_copper_ingot"
+    },
+    "H": {
+      "item": "minecraft:iron_hoe"
+    },
+    "A": {
+      "item": "aether_tech:arcane_coil"
+    },
+    "F": {
+      "item": "aether_tech:tech_frame"
+    },
+    "I": {
+      "item": "aether_core:ash_iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "result": {
+    "item": "aether_tech:aether_harvester",
+    "count": 1
+  }
+}

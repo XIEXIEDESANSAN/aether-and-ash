@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "DHD",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "aether_core:tempered_copper_ingot"
+    },
+    "D": {
+      "item": "aether_core:aether_dust"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "result": {
+    "item": "aether_tech:aether_item_conduit",
+    "count": 4
+  }
+}
