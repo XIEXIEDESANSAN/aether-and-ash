@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcane_forge:item/scroll_aegis_pulse"
+  }
+}

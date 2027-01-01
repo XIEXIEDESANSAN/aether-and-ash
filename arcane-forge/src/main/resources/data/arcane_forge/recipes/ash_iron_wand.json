@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  F",
+    " I ",
+    "W  "
+  ],
+  "key": {
+    "F": {
+      "item": "arcane_forge:aether_focus"
+    },
+    "I": {
+      "item": "aether_core:ash_iron_ingot"
+    },
+    "W": {
+      "item": "arcane_forge:ironwood_wand"
+    }
+  },
+  "result": {
+    "item": "arcane_forge:ash_iron_wand",
+    "count": 1
+  }
+}

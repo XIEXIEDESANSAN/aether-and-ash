@@ -27,7 +27,7 @@ import java.util.Set;
 
 public class AshenGreatswordItem extends SwordItem {
     public AshenGreatswordItem(Settings settings) {
-        super(AetherToolMaterials.CINDERSTEEL, 6, -2.7F, settings);
+        super(AetherToolMaterials.CINDERSTEEL, 4, -2.7F, settings);
     }
 
     @Override
@@ -45,14 +45,14 @@ public class AshenGreatswordItem extends SwordItem {
                 sw.spawnParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.0);
                 for (HostileEntity mob : sw.getEntitiesByClass(HostileEntity.class, new Box(p.x - 1.3, p.y - 1.2, p.z - 1.3, p.x + 1.3, p.y + 1.2, p.z + 1.3), LivingEntity::isAlive)) {
                     if (hitSet.add(mob)) {
-                        mob.damage(sw.getDamageSources().playerAttack(user), 9.5f);
+                        mob.damage(sw.getDamageSources().playerAttack(user), 8.0f);
                         mob.setOnFireFor(5);
                     }
                 }
             }
             world.playSound(null, user.getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.9f, 0.85f);
             stack.damage(3, user, p -> p.sendToolBreakStatus(hand));
-            user.getItemCooldownManager().set(this, 80);
+            user.getItemCooldownManager().set(this, 90);
         }
         return TypedActionResult.success(stack);
     }

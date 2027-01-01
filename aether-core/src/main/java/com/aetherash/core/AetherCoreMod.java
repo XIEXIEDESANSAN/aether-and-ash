@@ -63,6 +63,7 @@ import org.slf4j.LoggerFactory;
 public class AetherCoreMod implements ModInitializer {
     public static final String MOD_ID = "aether_core";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static java.util.function.BiPredicate<net.minecraft.world.World, net.minecraft.util.math.BlockPos> IS_IN_BOSS_DOMAIN = (w, p) -> false;
 
     public static final RegistryKey<ItemGroup> AETHER_TAB_KEY = RegistryKey.of(
             RegistryKeys.ITEM_GROUP, new Identifier(MOD_ID, "main")
@@ -518,6 +519,6 @@ public class AetherCoreMod implements ModInitializer {
                 }
             }
         });
-        LOGGER.info("[Aether Core v6.3] Initialized successfully.");
+        LOGGER.info("[Aether Core v6.4] Initialized successfully.");
     }
 }

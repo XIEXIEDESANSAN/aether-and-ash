@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  A",
+    " C ",
+    "S  "
+  ],
+  "key": {
+    "A": {
+      "item": "aether_core:arcane_amber"
+    },
+    "C": {
+      "item": "aether_core:tempered_copper_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "arcane_forge:ironwood_wand",
+    "count": 1
+  }
+}

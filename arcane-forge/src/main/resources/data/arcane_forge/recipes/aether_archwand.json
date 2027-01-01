@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " RA",
+    " VW",
+    "C  "
+  ],
+  "key": {
+    "R": {
+      "item": "arcane_forge:runic_catalyst"
+    },
+    "A": {
+      "item": "aether_core:aetherium_ingot"
+    },
+    "V": {
+      "item": "aether_core:voidglass_shard"
+    },
+    "W": {
+      "item": "arcane_forge:ash_iron_wand"
+    },
+    "C": {
+      "item": "aether_core:cindersteel_ingot"
+    }
+  },
+  "result": {
+    "item": "arcane_forge:aether_archwand",
+    "count": 1
+  }
+}

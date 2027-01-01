@@ -158,6 +158,11 @@ public class RuinStructureFeature extends Feature<DefaultFeatureConfig> {
             if (rand.nextFloat() < 0.30f) items.add(new ItemStack(AetherCoreMod.FRONTIER_COMPASS, 1));
             if (rand.nextFloat() < 0.25f) items.add(new ItemStack(AetherCoreMod.EXPLORER_LANTERN, 1));
             if (rand.nextFloat() < 0.015f) items.add(new ItemStack(AetherCoreMod.NEON_CAT_BELL, 1)); // Rare 1.5%
+            if (rand.nextFloat() < 0.24f) {
+                String[] earlyScrolls = { "scroll_lumos_orb", "scroll_frost_bind", "scroll_purify_wave", "mod_swift_bolt" };
+                net.minecraft.item.Item sc = net.minecraft.registry.Registries.ITEM.get(new net.minecraft.util.Identifier("arcane_forge", earlyScrolls[rand.nextInt(earlyScrolls.length)]));
+                if (sc != net.minecraft.item.Items.AIR) items.add(new ItemStack(sc, 1));
+            }
             scatterLoot(chest, items, rand);
         }
     }
@@ -173,6 +178,11 @@ public class RuinStructureFeature extends Feature<DefaultFeatureConfig> {
             if (rand.nextFloat() < 0.40f) items.add(new ItemStack(AetherCoreMod.VOIDGLASS_SHARD, 1 + rand.nextInt(2)));
             if (rand.nextFloat() < 0.35f) items.add(new ItemStack(Items.EMERALD, 4 + rand.nextInt(6)));
             if (rand.nextFloat() < 0.03f) items.add(new ItemStack(AetherCoreMod.NEON_CAT_BELL, 1)); // Rare 3.0%
+            if (rand.nextFloat() < 0.32f) {
+                String[] midScrolls = { "scroll_ember_bolt", "scroll_aegis_pulse", "scroll_phase_step", "mod_double_cast", "mod_ember_trigger" };
+                net.minecraft.item.Item sc = net.minecraft.registry.Registries.ITEM.get(new net.minecraft.util.Identifier("arcane_forge", midScrolls[rand.nextInt(midScrolls.length)]));
+                if (sc != net.minecraft.item.Items.AIR) items.add(new ItemStack(sc, 1));
+            }
             scatterLoot(chest, items, rand);
         }
     }

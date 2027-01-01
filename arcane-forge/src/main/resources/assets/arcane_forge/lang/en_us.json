@@ -11,5 +11,17 @@
   "enchantment.arcane_forge.soul_siphon": "Soul Siphon",
   "enchantment.arcane_forge.armor_piercer": "Armor Piercer",
   "enchantment.arcane_forge.aether_guard": "Aether Guard",
-  "item.arcane_forge.storm_caller_staff": "Storm Caller Staff"
+  "item.arcane_forge.storm_caller_staff": "Storm Caller Staff",
+  "item.arcane_forge.ironwood_wand": "Ironwood Wand",
+  "item.arcane_forge.ash_iron_wand": "Ash-Iron Wand",
+  "item.arcane_forge.aether_archwand": "Aether Archwand",
+  "item.arcane_forge.scroll_lumos_orb": "Spell Scroll: Lumos Orb",
+  "item.arcane_forge.scroll_frost_bind": "Spell Scroll: Frost Bind",
+  "item.arcane_forge.scroll_ember_bolt": "Spell Scroll: Ember Bolt",
+  "item.arcane_forge.scroll_aegis_pulse": "Spell Scroll: Aegis Pulse",
+  "item.arcane_forge.scroll_purify_wave": "Spell Scroll: Purify Wave",
+  "item.arcane_forge.scroll_phase_step": "Spell Scroll: Phase Step",
+  "item.arcane_forge.mod_double_cast": "Wand Modifier: Double Cast",
+  "item.arcane_forge.mod_swift_bolt": "Wand Modifier: Swift Bolt",
+  "item.arcane_forge.mod_ember_trigger": "Wand Modifier: Ember Trigger"
 }

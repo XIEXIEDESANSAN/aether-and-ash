@@ -4,6 +4,8 @@ import com.aetherash.core.AetherCoreMod;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings;
@@ -47,6 +49,24 @@ public class ArcaneForgeMod implements ModInitializer {
     public static final Item RUNIC_CATALYST = regItem("runic_catalyst", new Item(new FabricItemSettings()));
     public static final Item AETHER_FOCUS = regItem("aether_focus", new Item(new FabricItemSettings()));
 
+    // v6.4.0 Modular Noita-style Wands (2 / 3 / 4 slots)
+    public static final Item IRONWOOD_WAND = regItem("ironwood_wand", new ModularWandItem(2, 0.90f, 1.05f, 4.0f, 22, new FabricItemSettings().maxDamage(220)));
+    public static final Item ASH_IRON_WAND = regItem("ash_iron_wand", new ModularWandItem(3, 0.80f, 1.15f, 2.0f, 18, new FabricItemSettings().maxDamage(420)));
+    public static final Item AETHER_ARCHWAND = regItem("aether_archwand", new ModularWandItem(4, 0.70f, 1.28f, 0.8f, 15, new FabricItemSettings().maxDamage(850)));
+
+    // v6.4.0 Decipherable Spell Scrolls (6 tactical medieval spells)
+    public static final Item SCROLL_LUMOS_ORB = regItem("scroll_lumos_orb", new SpellScrollItem("lumos_orb", new FabricItemSettings().maxCount(1)));
+    public static final Item SCROLL_FROST_BIND = regItem("scroll_frost_bind", new SpellScrollItem("frost_bind", new FabricItemSettings().maxCount(1)));
+    public static final Item SCROLL_EMBER_BOLT = regItem("scroll_ember_bolt", new SpellScrollItem("ember_bolt", new FabricItemSettings().maxCount(1)));
+    public static final Item SCROLL_AEGIS_PULSE = regItem("scroll_aegis_pulse", new SpellScrollItem("aegis_pulse", new FabricItemSettings().maxCount(1)));
+    public static final Item SCROLL_PURIFY_WAVE = regItem("scroll_purify_wave", new SpellScrollItem("purify_wave", new FabricItemSettings().maxCount(1)));
+    public static final Item SCROLL_PHASE_STEP = regItem("scroll_phase_step", new SpellScrollItem("phase_step", new FabricItemSettings().maxCount(1)));
+
+    // v6.4.0 Wand Modifiers (Noita-style sequence modifiers, 1-layer trigger cap)
+    public static final Item MOD_DOUBLE_CAST = regItem("mod_double_cast", new SpellModifierItem("mod_double_cast", new FabricItemSettings().maxCount(16)));
+    public static final Item MOD_SWIFT_BOLT = regItem("mod_swift_bolt", new SpellModifierItem("mod_swift_bolt", new FabricItemSettings().maxCount(16)));
+    public static final Item MOD_EMBER_TRIGGER = regItem("mod_ember_trigger", new SpellModifierItem("mod_ember_trigger", new FabricItemSettings().maxCount(16)));
+
     public static final Enchantment SOUL_SIPHON = Registry.register(Registries.ENCHANTMENT,
             new Identifier(MOD_ID, "soul_siphon"), new ArcaneEnchantments.SoulSiphonEnchantment());
     public static final Enchantment ARMOR_PIERCER = Registry.register(Registries.ENCHANTMENT,
@@ -78,6 +98,18 @@ public class ArcaneForgeMod implements ModInitializer {
             entries.add(AEGIS_WARD_TOTEM);
             entries.add(EMBER_LANCE_GRIMOIRE);
             entries.add(STORM_CALLER_STAFF);
+            entries.add(IRONWOOD_WAND);
+            entries.add(ASH_IRON_WAND);
+            entries.add(AETHER_ARCHWAND);
+            entries.add(SCROLL_LUMOS_ORB);
+            entries.add(SCROLL_FROST_BIND);
+            entries.add(SCROLL_EMBER_BOLT);
+            entries.add(SCROLL_AEGIS_PULSE);
+            entries.add(SCROLL_PURIFY_WAVE);
+            entries.add(SCROLL_PHASE_STEP);
+            entries.add(MOD_DOUBLE_CAST);
+            entries.add(MOD_SWIFT_BOLT);
+            entries.add(MOD_EMBER_TRIGGER);
         });
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
@@ -89,6 +121,15 @@ public class ArcaneForgeMod implements ModInitializer {
             }
         });
 
-        LOGGER.info("[Arcane Forge] Initialized successfully.");
+        ArcaneNetworking.registerServerReceivers();
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTicks() % 10 != 0) return;
+            ArcaneManaState mana = ArcaneManaState.get(server.getOverworld());
+            for (ServerPlayerEntity sp : server.getPlayerManager().getPlayerList()) {
+                mana.tickRegen(sp, server.getTicks());
+            }
+        });
+
+        LOGGER.info("[Arcane Forge v6.4] Initialized successfully.");
     }
 }

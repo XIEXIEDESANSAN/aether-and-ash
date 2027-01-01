@@ -183,8 +183,9 @@ public class RelicRuinMod implements ModInitializer {
             }
         });
 
+        AetherCoreMod.IS_IN_BOSS_DOMAIN = BossArenaManager::isInsideActiveArena;
         BossArenaManager.registerEvents();
         VillageFortifier.registerEvents();
-        LOGGER.info("[Relic & Ruin v6.3] Initialized successfully.");
+        LOGGER.info("[Relic & Ruin v6.4] Initialized successfully.");
     }
 }

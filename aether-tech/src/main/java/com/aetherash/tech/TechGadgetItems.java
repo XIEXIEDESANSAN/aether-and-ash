@@ -170,7 +170,7 @@ public class TechGadgetItems {
                     usedCell = true;
                 }
 
-                float dmg = usedCell ? 16.0f : 11.0f;
+                float dmg = usedCell ? 10.5f : 7.0f;
                 Vec3d start = user.getEyePos();
                 Vec3d dir = user.getRotationVector();
                 for (int i = 1; i <= 24; i++) {
@@ -185,14 +185,14 @@ public class TechGadgetItems {
                     }
                 }
                 world.playSound(null, user.getBlockPos(), SoundEvents.ITEM_CROSSBOW_SHOOT, SoundCategory.PLAYERS, 1.0f, 1.4f);
-                user.getItemCooldownManager().set(this, 32);
+                user.getItemCooldownManager().set(this, 50);
             }
             return TypedActionResult.success(stack);
         }
 
         @Override
         public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-            tooltip.add(Text.literal("消耗苍穹电池(16贯穿伤)或箭矢(11贯穿伤)发射24格脉冲射线").formatted(Formatting.AQUA));
+            tooltip.add(Text.literal("消耗苍穹电池(10.5贯穿伤)或箭矢(7贯穿伤)发射24格脉冲射线").formatted(Formatting.AQUA));
         }
     }
 

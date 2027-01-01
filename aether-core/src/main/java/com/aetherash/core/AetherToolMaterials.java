@@ -10,7 +10,7 @@ public enum AetherToolMaterials implements ToolMaterial {
     ASH_IRON(2, 420, 6.8F, 2.8F, 12, () -> Ingredient.ofItems(AetherCoreMod.ASH_IRON_INGOT)),
     AMBER(3, 620, 7.2F, 3.2F, 18, () -> Ingredient.ofItems(AetherCoreMod.ARCANE_AMBER)),
     CINDERSTEEL(3, 780, 7.5F, 3.5F, 14, () -> Ingredient.ofItems(AetherCoreMod.CINDERSTEEL_INGOT)),
-    AETHERIUM(4, 2150, 10.0F, 5.0F, 20, () -> Ingredient.ofItems(AetherCoreMod.AETHERIUM_INGOT));
+    AETHERIUM(4, 1950, 9.0F, 3.5F, 18, () -> Ingredient.ofItems(AetherCoreMod.AETHERIUM_INGOT));
 
     private final int miningLevel;
     private final int itemDurability;

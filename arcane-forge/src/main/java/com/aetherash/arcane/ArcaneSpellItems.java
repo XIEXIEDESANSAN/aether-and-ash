@@ -11,7 +11,10 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
+import com.aetherash.core.AetherCoreMod;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -34,7 +37,8 @@ public class ArcaneSpellItems {
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
-            if (!world.isClient && world instanceof ServerWorld sw) {
+            if (!world.isClient && world instanceof ServerWorld sw && user instanceof ServerPlayerEntity sp) {
+                if (!ArcaneManaState.get(sw).consumeMana(sp, 8.0f)) return TypedActionResult.fail(stack);
                 Vec3d start = user.getEyePos();
                 Vec3d dir = user.getRotationVector();
                 for (int i = 1; i <= 14; i++) {
@@ -64,7 +68,8 @@ public class ArcaneSpellItems {
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
-            if (!world.isClient && world instanceof ServerWorld sw) {
+            if (!world.isClient && world instanceof ServerWorld sw && user instanceof ServerPlayerEntity sp) {
+                if (!ArcaneManaState.get(sw).consumeMana(sp, 18.0f)) return TypedActionResult.fail(stack);
                 HitResult hit = user.raycast(16.0, 0.0f, false);
                 Vec3d center = hit.getPos();
                 sw.spawnParticles(ParticleTypes.PORTAL, center.x, center.y + 0.8, center.z, 45, 1.5, 0.8, 1.5, 0.3);
@@ -95,13 +100,18 @@ public class ArcaneSpellItems {
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
-            if (!world.isClient && world instanceof ServerWorld sw) {
+            if (!world.isClient && world instanceof ServerWorld sw && user instanceof ServerPlayerEntity sp) {
+                if (AetherCoreMod.IS_IN_BOSS_DOMAIN.test(sw, sp.getBlockPos())) {
+                    sp.sendMessage(Text.literal("§c[Boss领域] §f时空折跃在领主领域内受到压制！"), true);
+                    return TypedActionResult.fail(stack);
+                }
+                if (!ArcaneManaState.get(sw).consumeMana(sp, 22.0f)) return TypedActionResult.fail(stack);
                 HitResult hit = user.raycast(7.5, 0.0f, false);
                 Vec3d dest = hit.getPos().subtract(user.getRotationVector().multiply(0.8));
                 sw.spawnParticles(ParticleTypes.REVERSE_PORTAL, user.getX(), user.getY() + 1.0, user.getZ(), 20, 0.3, 0.6, 0.3, 0.08);
                 user.requestTeleport(dest.x, dest.y, dest.z);
                 user.fallDistance = 0.0f;
-                user.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 16, 3));
+                user.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20, 0));
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 45, 1));
                 sw.spawnParticles(ParticleTypes.GLOW, dest.x, dest.y + 1.0, dest.z, 20, 0.3, 0.6, 0.3, 0.08);
                 world.playSound(null, user.getBlockPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 0.9f, 1.5f);
@@ -122,7 +132,8 @@ public class ArcaneSpellItems {
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
-            if (!world.isClient && world instanceof ServerWorld sw) {
+            if (!world.isClient && world instanceof ServerWorld sw && user instanceof ServerPlayerEntity sp) {
+                if (!ArcaneManaState.get(sw).consumeMana(sp, 30.0f)) return TypedActionResult.fail(stack);
                 Vec3d c = user.getPos();
                 for (int a = 0; a < 36; a++) {
                     double rad = a * Math.PI * 2.0 / 36.0;
@@ -130,8 +141,8 @@ public class ArcaneSpellItems {
                 }
                 Box box = user.getBoundingBox().expand(6.0, 3.0, 6.0);
                 for (PlayerEntity ally : sw.getEntitiesByClass(PlayerEntity.class, box, LivingEntity::isAlive)) {
-                    ally.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 160, 1));
-                    ally.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 160, 0));
+                    ally.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 100, 0));
+                    ally.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 100, 0));
                 }
                 for (HostileEntity mob : sw.getEntitiesByClass(HostileEntity.class, box, LivingEntity::isAlive)) {
                     Vec3d push = mob.getPos().subtract(c).normalize().multiply(1.35);
@@ -142,7 +153,7 @@ public class ArcaneSpellItems {
                     proj.discard();
                 }
                 world.playSound(null, user.getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1.0f, 1.3f);
-                user.getItemCooldownManager().set(this, 280);
+                user.getItemCooldownManager().set(this, 480);
             }
             return TypedActionResult.success(stack);
         }
@@ -159,7 +170,8 @@ public class ArcaneSpellItems {
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
-            if (!world.isClient && world instanceof ServerWorld sw) {
+            if (!world.isClient && world instanceof ServerWorld sw && user instanceof ServerPlayerEntity sp) {
+                if (!ArcaneManaState.get(sw).consumeMana(sp, 22.0f)) return TypedActionResult.fail(stack);
                 Vec3d start = user.getEyePos();
                 Vec3d dir = user.getRotationVector();
                 for (int i = 1; i <= 18; i++) {
@@ -168,7 +180,7 @@ public class ArcaneSpellItems {
                     List<HostileEntity> hits = sw.getEntitiesByClass(HostileEntity.class,
                             new Box(p.x - 0.9, p.y - 0.9, p.z - 0.9, p.x + 0.9, p.y + 0.9, p.z + 0.9), LivingEntity::isAlive);
                     for (HostileEntity mob : hits) {
-                        mob.damage(sw.getDamageSources().indirectMagic(user, user), 10.0f);
+                        mob.damage(sw.getDamageSources().indirectMagic(user, user), 8.5f);
                         mob.setOnFireFor(5);
                     }
                 }

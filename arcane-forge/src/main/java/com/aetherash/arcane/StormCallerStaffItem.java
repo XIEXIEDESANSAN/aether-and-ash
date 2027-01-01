@@ -11,6 +11,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -32,7 +33,8 @@ public class StormCallerStaffItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
-        if (!world.isClient && world instanceof ServerWorld sw) {
+        if (!world.isClient && world instanceof ServerWorld sw && user instanceof ServerPlayerEntity sp) {
+            if (!ArcaneManaState.get(sw).consumeMana(sp, 24.0f)) return TypedActionResult.fail(stack);
             Vec3d start = user.getEyePos();
             Vec3d dir = user.getRotationVector();
             HostileEntity hitMob = null;
@@ -55,12 +57,12 @@ public class StormCallerStaffItem extends Item {
                     bolt.setCosmetic(true);
                     sw.spawnEntity(bolt);
                 }
-                hitMob.damage(sw.getDamageSources().indirectMagic(user, user), 10.5f);
+                hitMob.damage(sw.getDamageSources().indirectMagic(user, user), 8.5f);
                 hitMob.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1));
                 sw.spawnParticles(ParticleTypes.ELECTRIC_SPARK, hitMob.getX(), hitMob.getY() + 1.0, hitMob.getZ(), 18, 0.5, 0.6, 0.5, 0.08);
                 world.playSound(null, hitMob.getBlockPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, 0.65f, 1.3f);
                 stack.damage(2, user, p -> p.sendToolBreakStatus(hand));
-                user.getItemCooldownManager().set(this, 90);
+                user.getItemCooldownManager().set(this, 100);
             } else {
                 user.sendMessage(Text.literal("§b[唤雷风暴法杖] §720格瞄准方向内未锁定敌怪。"), true);
             }

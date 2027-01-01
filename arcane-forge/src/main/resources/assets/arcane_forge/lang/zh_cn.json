@@ -11,5 +11,17 @@
   "enchantment.arcane_forge.soul_siphon": "汲魂",
   "enchantment.arcane_forge.armor_piercer": "破甲穿刺",
   "enchantment.arcane_forge.aether_guard": "苍穹御魔",
-  "item.arcane_forge.storm_caller_staff": "唤雷风暴法杖"
+  "item.arcane_forge.storm_caller_staff": "唤雷风暴法杖",
+  "item.arcane_forge.ironwood_wand": "铁木法杖",
+  "item.arcane_forge.ash_iron_wand": "灰铁法杖",
+  "item.arcane_forge.aether_archwand": "苍穹大杖",
+  "item.arcane_forge.scroll_lumos_orb": "法术卷轴：光亮法球",
+  "item.arcane_forge.scroll_frost_bind": "法术卷轴：霜缚寒矢",
+  "item.arcane_forge.scroll_ember_bolt": "法术卷轴：余烬火球",
+  "item.arcane_forge.scroll_aegis_pulse": "法术卷轴：圣盾脉冲",
+  "item.arcane_forge.scroll_purify_wave": "法术卷轴：净化涟漪",
+  "item.arcane_forge.scroll_phase_step": "法术卷轴：短距折跃",
+  "item.arcane_forge.mod_double_cast": "法杖修饰符：双重施法",
+  "item.arcane_forge.mod_swift_bolt": "法杖修饰符：疾风加速",
+  "item.arcane_forge.mod_ember_trigger": "法杖修饰符：余烬触发"
 }
