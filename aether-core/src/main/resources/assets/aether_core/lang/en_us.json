@@ -58,5 +58,8 @@
   "item.aether_core.nether_stride_charm": "Nether Stride Charm",
   "block.aether_core.quenching_trough": "Quenching Trough",
   "item.aether_core.hot_copper_ingot": "Hot Copper Billet",
-  "item.aether_core.hot_ash_iron_ingot": "Hot Ash-Iron Billet"
+  "item.aether_core.hot_ash_iron_ingot": "Hot Ash-Iron Billet",
+  "item.aether_core.arcane_whetstone": "Arcane Whetstone",
+  "block.aether_core.war_banner": "Camp War Banner",
+  "block.aether_core.bounty_board": "Frontier Bounty Board"
 }

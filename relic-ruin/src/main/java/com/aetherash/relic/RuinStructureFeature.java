@@ -124,8 +124,8 @@ public class RuinStructureFeature extends Feature<DefaultFeatureConfig> {
         BlockPos base = new BlockPos(origin.getX(), y, origin.getZ());
         if (isNearVillage(world, base)) return false;
 
-        // Weighted toward intact frontier settlements & medieval ruined hamlets out in the wild
-        int variant = rand.nextInt(12);
+        // Weighted toward intact frontier settlements, border watchposts, wrecked caravans & ruined hamlets
+        int variant = rand.nextInt(14);
         switch (variant) {
             case 0 -> buildFrontierTavern(world, base, rand);
             case 1 -> buildArtificerWorkshop(world, base, rand);
@@ -133,11 +133,13 @@ public class RuinStructureFeature extends Feature<DefaultFeatureConfig> {
             case 3 -> buildRangerCamp(world, base, rand);
             case 4 -> buildFrontierOutpost(world, base, rand);
             case 5 -> buildRuinedHamlet(world, base, rand);
-            case 6 -> buildWatchtower(world, base, rand);
-            case 7 -> buildArcaneSanctum(world, base, rand);
-            case 8 -> buildAshenCrypt(world, base, rand);
-            case 9 -> buildAncientVault(world, base, rand);
-            case 10 -> buildBountyPlaza(world, base, rand);
+            case 6 -> buildWreckedCaravan(world, base, rand);
+            case 7 -> buildBorderWatchpost(world, base, rand);
+            case 8 -> buildWatchtower(world, base, rand);
+            case 9 -> buildArcaneSanctum(world, base, rand);
+            case 10 -> buildAshenCrypt(world, base, rand);
+            case 11 -> buildAncientVault(world, base, rand);
+            case 12 -> buildBountyPlaza(world, base, rand);
             default -> buildCitadelAltar(world, base, rand);
         }
         return true;
@@ -361,6 +363,7 @@ public class RuinStructureFeature extends Feature<DefaultFeatureConfig> {
         world.setBlockState(base.add(-2, 0, 2), Blocks.BLAST_FURNACE.getDefaultState(), 2);
         world.setBlockState(base.add(2, 0, -2), AetherCoreMod.AETHER_WAYSTONE.getDefaultState(), 2);
         world.setBlockState(base.add(0, 0, -2), WildsPerilMod.FRONTIER_BRAZIER.getDefaultState(), 2);
+        world.setBlockState(base.add(0, 0, 2), AetherCoreMod.BOUNTY_BOARD.getDefaultState(), 2);
         fillEarlyChest(world, base.add(-2, 0, -2), rand);
         spawnNpc(world, RelicRuinMod.WANDERING_ARTIFICER, base.add(1, 0, 0));
         spawnNpc(world, RelicRuinMod.FRONTIER_RANGER, base.add(-1, 0, 0));
@@ -576,9 +579,77 @@ public class RuinStructureFeature extends Feature<DefaultFeatureConfig> {
         world.setBlockState(base.add(0, 0, 0), WildsPerilMod.FRONTIER_BRAZIER.getDefaultState(), 2);
         world.setBlockState(base.add(0, 0, -3), AetherCoreMod.AETHER_WAYSTONE.getDefaultState(), 2);
         world.setBlockState(base.add(2, 0, 2), AetherTechMod.AETHER_MAGNET_PEDESTAL.getDefaultState(), 2);
+        world.setBlockState(base.add(-2, 0, -2), AetherCoreMod.BOUNTY_BOARD.getDefaultState(), 2);
         fillEarlyChest(world, base.add(2, 0, 1), rand);
         spawnNpc(world, RelicRuinMod.WANDERING_ARTIFICER, base.add(-2, 0, 0));
         spawnNpc(world, RelicRuinMod.FRONTIER_RANGER, base.add(2, 0, 0));
         spawnNpc(world, RelicRuinMod.ARCANE_SCHOLAR, base.add(0, 0, 2));
+    }
+
+    // 13. NEW v6.3: Roadside Wrecked Caravan (野外失事商队/废弃马车)
+    private void buildWreckedCaravan(StructureWorldAccess world, BlockPos base, Random rand) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                buildFoundation(world, base.add(dx, -1, dz), rand.nextFloat() < 0.5f ? Blocks.COARSE_DIRT : Blocks.GRAVEL);
+                for (int dy = 0; dy <= 3; dy++) {
+                    world.setBlockState(base.add(dx, dy, dz), Blocks.AIR.getDefaultState(), 2);
+                }
+            }
+        }
+        // Wooden wagon bed & wheels
+        for (int dx = -2; dx <= 2; dx++) {
+            world.setBlockState(base.add(dx, 0, 0), Blocks.DARK_OAK_SLAB.getDefaultState(), 2);
+            world.setBlockState(base.add(dx, 0, 1), Blocks.SPRUCE_PLANKS.getDefaultState(), 2);
+        }
+        world.setBlockState(base.add(-2, 0, -1), Blocks.DARK_OAK_FENCE.getDefaultState(), 2);
+        world.setBlockState(base.add(2, 0, -1), Blocks.DARK_OAK_FENCE.getDefaultState(), 2);
+        world.setBlockState(base.add(-2, 0, 2), Blocks.DARK_OAK_FENCE.getDefaultState(), 2);
+        world.setBlockState(base.add(2, 0, 2), Blocks.DARK_OAK_FENCE.getDefaultState(), 2);
+        // Broken canvas canopy & spilled cargo
+        world.setBlockState(base.add(-1, 1, 1), Blocks.WHITE_WOOL.getDefaultState(), 2);
+        world.setBlockState(base.add(0, 2, 1), Blocks.WHITE_WOOL.getDefaultState(), 2);
+        world.setBlockState(base.add(1, 1, 1), Blocks.COBWEB.getDefaultState(), 2);
+        world.setBlockState(base.add(-3, 0, 1), Blocks.BARREL.getDefaultState(), 2);
+        world.setBlockState(base.add(3, 0, 0), Blocks.HAY_BLOCK.getDefaultState(), 2);
+        world.setBlockState(base.add(-3, 1, 1), Blocks.LANTERN.getDefaultState(), 2);
+        fillEarlyChest(world, base.add(0, 1, 0), rand);
+        var raider = WildsPerilMod.ASH_STALKER.create(world.toServerWorld());
+        if (raider != null) {
+            raider.refreshPositionAndAngles(base.getX() + 2.5, base.getY(), base.getZ() - 1.5, 0, 0);
+            world.spawnEntity(raider);
+        }
+    }
+
+    // 14. NEW v6.3: Fortified Border Watchpost (边防石木哨卡)
+    private void buildBorderWatchpost(StructureWorldAccess world, BlockPos base, Random rand) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                buildFoundation(world, base.add(dx, -1, dz), Blocks.COBBLESTONE);
+                boolean edge = Math.abs(dx) == 3 || Math.abs(dz) == 3;
+                boolean corner = Math.abs(dx) == 3 && Math.abs(dz) == 3;
+                for (int dy = 0; dy <= 5; dy++) {
+                    if (corner) {
+                        world.setBlockState(base.add(dx, dy, dz), Blocks.SPRUCE_LOG.getDefaultState(), 2);
+                    } else if (dy == 4) {
+                        world.setBlockState(base.add(dx, dy, dz), Blocks.OAK_PLANKS.getDefaultState(), 2);
+                    } else if (dy == 5 && edge) {
+                        world.setBlockState(base.add(dx, dy, dz), (Math.abs(dx) + Math.abs(dz)) % 2 == 0 ? Blocks.COBBLESTONE_WALL.getDefaultState() : Blocks.AIR.getDefaultState(), 2);
+                    } else if (edge && dy <= 3) {
+                        boolean gate = (dx == 0 && dz == -3 && dy <= 1);
+                        boolean win = (dy == 2 && (dx == 0 || dz == 0));
+                        world.setBlockState(base.add(dx, dy, dz), gate ? Blocks.AIR.getDefaultState() : (win ? Blocks.OAK_FENCE : Blocks.STONE_BRICKS).getDefaultState(), 2);
+                    } else {
+                        world.setBlockState(base.add(dx, dy, dz), Blocks.AIR.getDefaultState(), 2);
+                    }
+                }
+            }
+        }
+        world.setBlockState(base.add(3, 6, 3), AetherCoreMod.AETHER_LANTERN.getDefaultState(), 2);
+        world.setBlockState(base.add(-3, 6, -3), AetherCoreMod.AETHER_LANTERN.getDefaultState(), 2);
+        world.setBlockState(base.add(0, 5, 0), AetherCoreMod.WAR_BANNER.getDefaultState(), 2);
+        world.setBlockState(base.add(-2, 0, 2), Blocks.CRAFTING_TABLE.getDefaultState(), 2);
+        world.setBlockState(base.add(2, 0, 2), Blocks.FURNACE.getDefaultState(), 2);
+        fillEarlyChest(world, base.add(0, 0, 2), rand);
+        spawnNpc(world, RelicRuinMod.FRONTIER_RANGER, base.add(0, 0, 0));
     }
 }

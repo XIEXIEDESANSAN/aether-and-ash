@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "SAS",
+    "   "
+  ],
+  "key": {
+    "C": {
+      "item": "aether_core:tempered_copper_ingot"
+    },
+    "S": {
+      "item": "minecraft:cobblestone"
+    },
+    "A": {
+      "item": "aether_core:arcane_amber"
+    }
+  },
+  "result": {
+    "item": "aether_core:arcane_whetstone",
+    "count": 1
+  }
+}

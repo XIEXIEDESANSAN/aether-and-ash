@@ -50,6 +50,9 @@ public class RelicRuinClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BlockRenderLayerMap.INSTANCE.putBlock(RelicRuinMod.BOSS_SUMMON_ALTAR, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(RelicRuinMod.ASHEN_KNIGHT_TROPHY, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(RelicRuinMod.CINDER_WARDEN_TROPHY, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(RelicRuinMod.SOVEREIGN_TROPHY, RenderLayer.getCutout());
 
         EntityRendererRegistry.register(RelicRuinMod.CINDER_WARDEN, ctx ->
                 createArmoredRenderer(ctx, WARDEN_TEX, 0.8f, 1.45f));

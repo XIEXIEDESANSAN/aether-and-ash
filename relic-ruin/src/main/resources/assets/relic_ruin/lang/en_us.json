@@ -17,5 +17,8 @@
   "entity.relic_ruin.frontier_ranger": "Frontier Ranger",
   "entity.relic_ruin.arcane_scholar": "Arcane Scholar",
   "item.relic_ruin.ashen_greatsword": "Ashen Greatsword",
-  "entity.relic_ruin.ashen_knight": "Ashen Knight"
+  "entity.relic_ruin.ashen_knight": "Ashen Knight",
+  "block.relic_ruin.ashen_knight_trophy": "Ashen Knight Trophy",
+  "block.relic_ruin.cinder_warden_trophy": "Cinder Warden Trophy",
+  "block.relic_ruin.sovereign_trophy": "Sovereign Trophy"
 }

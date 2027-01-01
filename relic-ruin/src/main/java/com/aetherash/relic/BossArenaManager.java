@@ -1,12 +1,15 @@
 package com.aetherash.relic;
 
+import com.aetherash.core.AetherCoreMod;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.*;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.TypedActionResult;
@@ -49,12 +52,15 @@ public class BossArenaManager {
     }
 
     private static boolean isRestrictedArenaItem(Item item) {
+        // Allow planting the tactical Camp War Banner during Boss fights!
+        if (item == AetherCoreMod.WAR_BANNER.asItem()) return false;
         return item instanceof BlockItem
                 || item instanceof BoatItem
                 || item instanceof MinecartItem
                 || item instanceof BucketItem
                 || item instanceof PowderSnowBucketItem
-                || item instanceof FishingRodItem;
+                || item instanceof FishingRodItem
+                || item instanceof EnderPearlItem;
     }
 
     public static void registerEvents() {
@@ -68,6 +74,22 @@ public class BossArenaManager {
                     }
                 }
             }
+        });
+
+        // Striking an arena Obelisk Pillar during a Boss fight overloads it (15s disable + 3.5s Boss stagger!)
+        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
+            if (!world.isClient && world instanceof ServerWorld sw && !ACTIVE_ARENAS.isEmpty()) {
+                RegistryKey<World> key = world.getRegistryKey();
+                for (Map.Entry<UUID, ActiveArena> entry : ACTIVE_ARENAS.entrySet()) {
+                    ActiveArena arena = entry.getValue();
+                    if (!arena.worldKey.equals(key)) continue;
+                    Entity e = sw.getEntity(entry.getKey());
+                    if (e instanceof BaseRelicBossEntity boss && boss.tryStrikePillar(sw, pos, player)) {
+                        return ActionResult.SUCCESS;
+                    }
+                }
+            }
+            return ActionResult.PASS;
         });
 
         // Prevent breaking arena floor, altar, or pillars during an active Boss fight
@@ -86,21 +108,22 @@ public class BossArenaManager {
                 BlockPos targetPos = hitResult.getBlockPos().offset(hitResult.getSide());
                 if (isRestrictedArenaItem(stack.getItem())
                         && (isInsideActiveArena(world, targetPos) || isInsideActiveArena(world, player.getBlockPos()))) {
-                    player.sendMessage(Text.literal("§c[Boss领域] §7Boss 结界生效中，领域内禁止搭高、放方块、放船或倒细雪！"), true);
+                    player.sendMessage(Text.literal("§c[Boss领域] §7Boss 结界生效中，禁止搭高、放方块、放船、倒细雪或扔珍珠（营地战旗除外）！"), true);
                     return ActionResult.FAIL;
                 }
             }
             return ActionResult.PASS;
         });
 
-        // Also block right-click Boat / Bucket / Fishing Rod cheese in air/water inside Boss Domain
+        // Block right-click Boat / Bucket / Fishing Rod / Ender Pearl cheese inside Boss Domain
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getStackInHand(hand);
             if (!world.isClient && !player.isCreative() && !player.isSpectator()) {
                 Item item = stack.getItem();
-                if ((item instanceof BoatItem || item instanceof PowderSnowBucketItem || item instanceof BucketItem || item instanceof FishingRodItem)
+                if ((item instanceof BoatItem || item instanceof PowderSnowBucketItem || item instanceof BucketItem
+                        || item instanceof FishingRodItem || item instanceof EnderPearlItem)
                         && isInsideActiveArena(world, player.getBlockPos())) {
-                    player.sendMessage(Text.literal("§c[Boss领域] §7Boss 结界生效中，禁止使用船只、细雪/流体桶或钓鱼竿！"), true);
+                    player.sendMessage(Text.literal("§c[Boss领域] §7Boss 结界封锁了空间，禁止使用末影珍珠、船只、细雪/流体桶或钓鱼竿！"), true);
                     return TypedActionResult.fail(stack);
                 }
             }

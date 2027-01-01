@@ -17,5 +17,8 @@
   "entity.relic_ruin.frontier_ranger": "边境斥候",
   "entity.relic_ruin.arcane_scholar": "秘典学者",
   "item.relic_ruin.ashen_greatsword": "焦炎大剑",
-  "entity.relic_ruin.ashen_knight": "荒野焦炎骑士"
+  "entity.relic_ruin.ashen_knight": "荒野焦炎骑士",
+  "block.relic_ruin.ashen_knight_trophy": "荒野焦炎骑士战利品雕像",
+  "block.relic_ruin.cinder_warden_trophy": "余烬典狱长战利品雕像",
+  "block.relic_ruin.sovereign_trophy": "灰烬苍穹主宰战利品雕像"
 }

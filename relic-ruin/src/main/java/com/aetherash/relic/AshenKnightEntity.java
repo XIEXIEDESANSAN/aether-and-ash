@@ -247,6 +247,7 @@ public class AshenKnightEntity extends BaseRelicBossEntity {
         super.dropLoot(source, causedByPlayer);
         if (!this.getWorld().isClient) {
             this.dropStack(new ItemStack(RelicRuinMod.ASHEN_GREATSWORD, 1));
+            this.dropStack(new ItemStack(RelicRuinMod.ASHEN_KNIGHT_TROPHY, 1));
             this.dropStack(new ItemStack(AetherCoreMod.CINDERSTEEL_INGOT, 3 + this.random.nextInt(3)));
             this.dropStack(new ItemStack(AetherCoreMod.CRIMSON_SHARD, 2 + this.random.nextInt(3)));
         }

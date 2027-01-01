@@ -23,7 +23,9 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
@@ -41,6 +43,16 @@ public class RelicRuinMod implements ModInitializer {
     // Obsidian-tier hardness (50.0f, 1200.0f) + requires Diamond+ pickaxe so early pickaxes cannot mine Boss Altars!
     public static final Block BOSS_SUMMON_ALTAR = regBlock("boss_summon_altar",
             new BossSummonAltarBlock(FabricBlockSettings.create().strength(50.0f, 1200.0f).requiresTool().nonOpaque().luminance(9).sounds(BlockSoundGroup.STONE)));
+
+    public static final Block ASHEN_KNIGHT_TROPHY = regBlock("ashen_knight_trophy",
+            new BossTrophyBlock(FabricBlockSettings.create().strength(2.5f).nonOpaque().luminance(8).sounds(BlockSoundGroup.METAL),
+                    "荒野焦炎骑士战利品雕像", SoundEvents.ENTITY_BLAZE_SHOOT, ParticleTypes.FLAME));
+    public static final Block CINDER_WARDEN_TROPHY = regBlock("cinder_warden_trophy",
+            new BossTrophyBlock(FabricBlockSettings.create().strength(3.0f).nonOpaque().luminance(10).sounds(BlockSoundGroup.METAL),
+                    "余烬典狱长战利品雕像", SoundEvents.ENTITY_WITHER_SPAWN, ParticleTypes.LAVA));
+    public static final Block SOVEREIGN_TROPHY = regBlock("sovereign_trophy",
+            new BossTrophyBlock(FabricBlockSettings.create().strength(3.5f).nonOpaque().luminance(12).sounds(BlockSoundGroup.AMETHYST_BLOCK),
+                    "灰烬苍穹主宰战利品雕像", SoundEvents.ENTITY_ENDER_DRAGON_GROWL, ParticleTypes.PORTAL));
 
     public static final Item CINDER_HEART = regItem("cinder_heart", new Item(new FabricItemSettings().maxCount(4)));
     public static final Item WARDEN_CORE = regItem("warden_core", new Item(new FabricItemSettings().maxCount(16)));
@@ -141,6 +153,9 @@ public class RelicRuinMod implements ModInitializer {
         ItemGroupEvents.modifyEntriesEvent(AetherCoreMod.AETHER_TAB_KEY).register(entries -> {
             entries.add(RUIN_STONE_BRICKS);
             entries.add(BOSS_SUMMON_ALTAR);
+            entries.add(ASHEN_KNIGHT_TROPHY);
+            entries.add(CINDER_WARDEN_TROPHY);
+            entries.add(SOVEREIGN_TROPHY);
             entries.add(CINDER_HEART);
             entries.add(WARDEN_CORE);
             entries.add(AETHER_CROWN);
@@ -169,6 +184,7 @@ public class RelicRuinMod implements ModInitializer {
         });
 
         BossArenaManager.registerEvents();
-        LOGGER.info("[Relic & Ruin v6.2] Initialized successfully.");
+        VillageFortifier.registerEvents();
+        LOGGER.info("[Relic & Ruin v6.3] Initialized successfully.");
     }
 }

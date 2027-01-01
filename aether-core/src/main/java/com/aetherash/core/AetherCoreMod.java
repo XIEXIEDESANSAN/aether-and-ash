@@ -91,6 +91,13 @@ public class AetherCoreMod implements ModInitializer {
             new AetherWaystoneBlock(FabricBlockSettings.create().strength(5.0f, 12.0f).requiresTool().nonOpaque().luminance(10).sounds(BlockSoundGroup.STONE)));
     public static final Block QUENCHING_TROUGH = registerBlock("quenching_trough",
             new QuenchingTroughBlock(FabricBlockSettings.create().strength(3.5f, 6.0f).requiresTool().nonOpaque().sounds(BlockSoundGroup.STONE)));
+    public static final Block WAR_BANNER = registerBlock("war_banner",
+            new WarBannerBlock(FabricBlockSettings.create().strength(1.5f).nonOpaque().luminance(8).sounds(BlockSoundGroup.WOOD)));
+    public static final Block BOUNTY_BOARD = registerBlock("bounty_board",
+            new BountyBoardBlock(FabricBlockSettings.create().strength(2.5f).sounds(BlockSoundGroup.WOOD)));
+    public static final Item ARCANE_WHETSTONE = registerItem("arcane_whetstone",
+            new WhetstoneItem(new FabricItemSettings().maxDamage(16)));
+    public static BlockEntityType<WarBannerBlock.WarBannerBlockEntity> WAR_BANNER_BE;
     public static final Block SOUL_GRAVE = registerBlock("soul_grave",
             new SoulGraveBlock(FabricBlockSettings.create().strength(4.0f, 1200.0f).nonOpaque().luminance(9).sounds(BlockSoundGroup.STONE)));
     public static final BlockEntityType<SoulGraveBlockEntity> SOUL_GRAVE_BE = Registry.register(
@@ -179,6 +186,9 @@ public class AetherCoreMod implements ModInitializer {
                 .entries((ctx, entries) -> {
                     entries.add(AETHER_CODEX);
                     entries.add(QUENCHING_TROUGH);
+            entries.add(WAR_BANNER);
+            entries.add(BOUNTY_BOARD);
+            entries.add(ARCANE_WHETSTONE);
                     entries.add(HOT_COPPER_INGOT);
                     entries.add(HOT_ASH_IRON_INGOT);
                     entries.add(ASH_IRON_INGOT);
@@ -498,6 +508,16 @@ public class AetherCoreMod implements ModInitializer {
             }
         });
 
-        LOGGER.info("[Aether Core v6.1] Initialized successfully.");
+        WeaponInscriptionSystem.registerEvents();
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (!entity.getWorld().isClient && entity.getWorld() instanceof ServerWorld sw && entity instanceof HostileEntity) {
+                BountyState bs = BountyState.get(sw);
+                bs.addHostileKill();
+                if (entity.getMaxHealth() >= 150.0f) {
+                    bs.addBossKill();
+                }
+            }
+        });
+        LOGGER.info("[Aether Core v6.3] Initialized successfully.");
     }
 }

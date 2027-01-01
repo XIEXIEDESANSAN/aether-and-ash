@@ -8,11 +8,15 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.passive.GolemEntity;
+import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
-import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -29,20 +33,24 @@ import net.minecraft.world.World;
 import java.util.List;
 
 /**
- * Shared hardcore Boss base class:
- * - Immune to boats/minecarts, powder snow freezing, fall damage, suffocation, cramming, drowning, cactus, fishing-rod pull, portals
- * - Melts powder snow & cobwebs on contact, shatters nearby boats
- * - Ranged projectile resistance to prevent bow-kiting cheese
- * - Out-of-combat auto-regeneration
- * - Active Boss Domain boundary tether + block protection + attacking arena pillars
+ * Shared hardcore Boss base class (v6.3):
+ * - Immune to boats/minecarts, powder snow freezing, fall/suffocation/cramming/drowning/cactus/dripstone/lava, fishing-rod pull, portals
+ * - Ranged projectile resistance (anti-kiting), out-of-combat auto-regen
+ * - Active Boss Domain boundary tether + block/pearl protection
+ * - Interactive Attacking Arena Pillars: striking a pillar overloads it (15s off + 3.5s Boss Stagger +35% damage taken!)
+ * - Anti-Iron-Golem / Wolf-Army cleave sweep (2.5x damage to non-player allied/tamed mobs)
  * - Anti-corpse-run wipe despawn when all survival challengers die
  */
 public abstract class BaseRelicBossEntity extends HostileEntity {
     protected static final int SCHEMA_VERSION = 1;
+    private static final int[][] PILLAR_OFFSETS = {{7, 7}, {-7, 7}, {7, -7}, {-7, -7}};
+
     protected BlockPos arenaCenter = null;
     protected int ticksSinceDamaged = 0;
     protected int noChallengerTicks = 0;
     protected int pillarAttackCooldown = 90;
+    protected int staggeredTicks = 0;
+    protected final int[] pillarDisabledTicks = new int[4];
 
     protected BaseRelicBossEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
@@ -57,17 +65,9 @@ public abstract class BaseRelicBossEntity extends HostileEntity {
         return this.arenaCenter != null ? this.arenaCenter : this.getBlockPos();
     }
 
-    protected int getArenaRadius() {
-        return 22;
-    }
-
-    protected boolean hasAttackingPillars() {
-        return false;
-    }
-
-    protected ParticleEffect getBoundaryParticle() {
-        return ParticleTypes.FLAME;
-    }
+    protected int getArenaRadius() { return 22; }
+    protected boolean hasAttackingPillars() { return false; }
+    protected ParticleEffect getBoundaryParticle() { return ParticleTypes.FLAME; }
 
     protected abstract String getBossDisplayName();
     protected abstract ServerBossBar getBossBar();
@@ -83,7 +83,6 @@ public abstract class BaseRelicBossEntity extends HostileEntity {
 
     @Override
     public void takeKnockback(double strength, double x, double z) {
-        // Heavily dampen knockback so punch bows / fishing rods / knockback sticks cannot cheese Bosses
         super.takeKnockback(strength * 0.15, x, z);
     }
 
@@ -108,21 +107,58 @@ public abstract class BaseRelicBossEntity extends HostileEntity {
         return super.isInvulnerableTo(source);
     }
 
+    /**
+     * Called when a player strikes a block inside the active arena:
+     * if it belongs to one of the 4 active Obelisk Pillars, disables that pillar for 15s and staggers the Boss!
+     */
+    public boolean tryStrikePillar(ServerWorld sw, BlockPos hitPos, PlayerEntity player) {
+        if (!hasAttackingPillars() || arenaCenter == null || !this.isAlive()) return false;
+        int dy = hitPos.getY() - arenaCenter.getY();
+        if (dy < 0 || dy > 7) return false;
+        for (int i = 0; i < 4; i++) {
+            int px = arenaCenter.getX() + PILLAR_OFFSETS[i][0];
+            int pz = arenaCenter.getZ() + PILLAR_OFFSETS[i][1];
+            if (Math.abs(hitPos.getX() - px) <= 1 && Math.abs(hitPos.getZ() - pz) <= 1) {
+                if (pillarDisabledTicks[i] > 0) {
+                    player.sendMessage(Text.literal("§7[柱体已熄火] 该石柱正在冷却恢复中（剩余 " + (pillarDisabledTicks[i] / 20) + " 秒）"), true);
+                    return true;
+                }
+                pillarDisabledTicks[i] = 300; // 15 seconds disabled
+                this.staggeredTicks = 70; // 3.5 seconds vulnerable (+35% damage)
+                this.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 70, 2));
+                this.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 70, 0));
+                sw.spawnParticles(ParticleTypes.EXPLOSION, px + 0.5, arenaCenter.getY() + 3.0, pz + 0.5, 6, 0.5, 1.5, 0.5, 0.05);
+                this.playSound(SoundEvents.BLOCK_GLASS_BREAK, 1.3f, 0.65f);
+                this.playSound(SoundEvents.ENTITY_IRON_GOLEM_DAMAGE, 1.2f, 0.7f);
+                for (ServerPlayerEntity p : getBossBar().getPlayers()) {
+                    p.sendMessage(Text.literal("§e§l[柱体过载破防] §f" + player.getName().getString() + " 震碎了一座祭坛石柱！" + getBossDisplayName() + " 陷入 3.5 秒失衡易伤 (+35%承伤)！"), false);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public boolean damage(DamageSource source, float amount) {
         if (this.isInvulnerableTo(source)) return false;
+
+        // Bonus vulnerability while staggered from Pillar Overload!
+        if (this.staggeredTicks > 0) {
+            amount *= 1.35f;
+        }
 
         // Ranged resistance against bow/crossbow/trident kiting
         if (!this.getWorld().isClient && source.isIn(DamageTypeTags.IS_PROJECTILE)) {
             Entity attacker = source.getAttacker();
             double distSq = attacker != null ? this.squaredDistanceTo(attacker) : 256.0;
-            if (distSq > 196.0) { // > 14 blocks
+            if (distSq > 196.0) {
                 amount *= 0.25f;
                 this.playSound(SoundEvents.ITEM_SHIELD_BLOCK, 0.9f, 0.8f);
                 if (this.getWorld() instanceof ServerWorld sw) {
                     sw.spawnParticles(ParticleTypes.CRIT, this.getX(), this.getY() + 1.5, this.getZ(), 6, 0.4, 0.4, 0.4, 0.05);
                 }
-            } else if (distSq > 49.0) { // 7..14 blocks
+            } else if (distSq > 49.0) {
                 amount *= 0.45f;
                 this.playSound(SoundEvents.ITEM_SHIELD_BLOCK, 0.7f, 1.0f);
             }
@@ -160,10 +196,6 @@ public abstract class BaseRelicBossEntity extends HostileEntity {
         }
     }
 
-    /**
-     * Runs shared Boss anti-cheese, domain enforcement, out-of-combat regen, pillar attacks, and wipe-despawn.
-     * Returns true if the Boss despawned this tick (caller should return immediately).
-     */
     protected boolean tickBossSystems(ServerWorld sw) {
         if (this.arenaCenter == null) {
             this.arenaCenter = this.getBlockPos().toImmutable();
@@ -172,8 +204,12 @@ public abstract class BaseRelicBossEntity extends HostileEntity {
         if (this.hasVehicle()) {
             this.stopRiding();
         }
+        if (this.staggeredTicks > 0) this.staggeredTicks--;
+        for (int i = 0; i < 4; i++) {
+            if (pillarDisabledTicks[i] > 0) pillarDisabledTicks[i]--;
+        }
 
-        // Every 8 ticks: melt powder snow/cobwebs around body, shatter boats/minecarts, snap fishing hooks
+        // Every 8 ticks: melt powder snow/cobwebs, shatter boats/minecarts, snap fishing hooks
         if (this.age % 8 == 0) {
             Box body = this.getBoundingBox().expand(0.6, 0.4, 0.6);
             BlockPos minP = BlockPos.ofFloored(body.minX, body.minY, body.minZ);
@@ -210,14 +246,26 @@ public abstract class BaseRelicBossEntity extends HostileEntity {
         int radius = getArenaRadius();
         BossArenaManager.updateArena(this.getUuid(), sw, this.arenaCenter, radius);
 
-        // Out-of-combat auto-regen: if no damage taken for 7 seconds (140 ticks), heal 2.5% max HP per second
+        // Anti-Iron-Golem / Wolf-Army Sweep (every 60 ticks, 2.5x cleave damage to allied golems & tamed pets!)
+        if (this.age % 60 == 0) {
+            List<LivingEntity> swarms = sw.getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(10.0),
+                    e -> e.isAlive() && (e instanceof GolemEntity || (e instanceof TameableEntity t && t.isTamed())));
+            if (!swarms.isEmpty()) {
+                sw.spawnParticles(getBoundaryParticle(), this.getX(), this.getY() + 1.0, this.getZ(), 24, 3.0, 0.4, 3.0, 0.06);
+                for (LivingEntity ally : swarms) {
+                    ally.damage(sw.getDamageSources().mobAttack(this), 22.0f);
+                }
+            }
+        }
+
+        // Out-of-combat auto-regen: after 7s without taking damage, heal 2.5% max HP per second
         this.ticksSinceDamaged++;
         if (this.ticksSinceDamaged > 140 && this.age % 20 == 0 && this.getHealth() < this.getMaxHealth()) {
             this.heal(this.getMaxHealth() * 0.025f);
             sw.spawnParticles(ParticleTypes.GLOW, this.getX(), this.getY() + 1.5, this.getZ(), 6, 0.5, 0.6, 0.5, 0.02);
         }
 
-        // Visual boundary ring particles + tether players trying to flee beyond arena radius
+        // Visual boundary ring + tether fleeing players back inside the arena
         if (this.age % 6 == 0) {
             double angle = (this.age * 0.35) % (Math.PI * 2.0);
             for (int k = 0; k < 4; k++) {
@@ -254,14 +302,14 @@ public abstract class BaseRelicBossEntity extends HostileEntity {
             }
         }
 
-        // Attacking arena pillars for Citadel Bosses (punishes edge camping!)
+        // Attacking arena pillars (only active non-disabled pillars fire!)
         if (hasAttackingPillars() && this.getTarget() != null && this.isAlive() && --pillarAttackCooldown <= 0) {
             LivingEntity target = this.getTarget();
-            int[][] offsets = {{7, 7}, {-7, 7}, {7, -7}, {-7, -7}};
             Vec3d bestPillar = null;
             double bestDistSq = Double.MAX_VALUE;
-            for (int[] off : offsets) {
-                Vec3d pTop = new Vec3d(arenaCenter.getX() + off[0] + 0.5, arenaCenter.getY() + 6.2, arenaCenter.getZ() + off[1] + 0.5);
+            for (int i = 0; i < 4; i++) {
+                if (pillarDisabledTicks[i] > 0) continue;
+                Vec3d pTop = new Vec3d(arenaCenter.getX() + PILLAR_OFFSETS[i][0] + 0.5, arenaCenter.getY() + 6.2, arenaCenter.getZ() + PILLAR_OFFSETS[i][1] + 0.5);
                 double dSq = pTop.squaredDistanceTo(target.getPos());
                 if (dSq < bestDistSq) {
                     bestDistSq = dSq;
@@ -284,7 +332,7 @@ public abstract class BaseRelicBossEntity extends HostileEntity {
             pillarAttackCooldown = 85;
         }
 
-        // Anti-corpse-run wipe despawn: after 2s grace, if 0 alive survival challengers remain within arena+14 for 3s, despawn!
+        // Anti-corpse-run wipe despawn
         if (this.age > 40 && this.age % 10 == 0) {
             List<PlayerEntity> alive = sw.getEntitiesByClass(PlayerEntity.class,
                     new Box(arenaCenter).expand(radius + 14.0, 26.0, radius + 14.0),

@@ -172,6 +172,7 @@ public class RelicBossEntities {
             super.dropLoot(source, causedByPlayer);
             if (!this.getWorld().isClient) {
                 this.dropStack(new ItemStack(RelicRuinMod.WARDEN_CORE, 2));
+                this.dropStack(new ItemStack(RelicRuinMod.CINDER_WARDEN_TROPHY, 1));
                 this.dropStack(new ItemStack(AetherCoreMod.CRIMSON_SHARD, 4));
                 this.dropStack(new ItemStack(AetherCoreMod.CINDERSTEEL_INGOT, 4));
             }
@@ -343,6 +344,7 @@ public class RelicBossEntities {
             super.dropLoot(source, causedByPlayer);
             if (!this.getWorld().isClient) {
                 this.dropStack(new ItemStack(RelicRuinMod.SOVEREIGN_HEART, 2));
+                this.dropStack(new ItemStack(RelicRuinMod.SOVEREIGN_TROPHY, 1));
                 this.dropStack(new ItemStack(AetherCoreMod.AETHERIUM_INGOT, 6));
                 this.dropStack(new ItemStack(AetherCoreMod.VOIDGLASS_SHARD, 4));
             }

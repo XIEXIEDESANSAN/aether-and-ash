@@ -58,5 +58,8 @@
   "item.aether_core.nether_stride_charm": "余烬踏火护符",
   "block.aether_core.quenching_trough": "中世纪淬火水槽",
   "item.aether_core.hot_copper_ingot": "炽热铜坯",
-  "item.aether_core.hot_ash_iron_ingot": "炽热灰铁坯"
+  "item.aether_core.hot_ash_iron_ingot": "炽热灰铁坯",
+  "item.aether_core.arcane_whetstone": "魔导磨刀石",
+  "block.aether_core.war_banner": "营地战旗",
+  "block.aether_core.bounty_board": "公用悬赏板"
 }
