@@ -1,0 +1,31 @@
+{
+  "design_version": 1,
+  "base_config": "leader_training.design.json",
+  "default_pipeline": "all",
+  "stages": ["preflight", "leaders", "freeze", "mandate", "paired_eval", "package"],
+  "model_kind": "mandate_residual_v1",
+  "architecture": [24, 12, 1],
+  "activation": "tanh",
+  "profiles": ["balanced", "diplomat", "pioneer", "scholar", "hawk", "warden"],
+  "mandates": ["trade", "expand", "research", "retaliate", "recover"],
+  "features": [
+    "balanced", "diplomat", "pioneer", "scholar", "hawk", "warden",
+    "trade", "expand", "research", "retaliate", "recover",
+    "need", "feasibility", "preference", "progress", "is_current",
+    "days_in_policy", "days_remaining", "supply_days", "army_loss",
+    "world_stock", "relative_strength", "tech_gap", "trade_share"
+  ],
+  "rule_weights": [40, 30, 20, 10],
+  "max_bonus": 20,
+  "min_days": 3,
+  "required_lead": 15,
+  "consecutive_reviews": 2,
+  "action_bonus": 0.2,
+  "presets": {
+    "smoke": {"generations": 2, "population": 4, "seeds_per_generation": 1, "restarts": 1},
+    "standard": {"generations": 60, "population": 12, "seeds_per_generation": 2, "restarts": 1},
+    "long": {"generations": 150, "population": 16, "seeds_per_generation": 4, "restarts": 2}
+  },
+  "fitness": {"leader_delta": 0.7, "common_delta": 0.3, "avoidable_reversal_cost": 2},
+  "gates": {"min_mean_delta": 0.0, "max_profile_drop": 3.0, "max_crisis_rate_increase": 0.02}
+}

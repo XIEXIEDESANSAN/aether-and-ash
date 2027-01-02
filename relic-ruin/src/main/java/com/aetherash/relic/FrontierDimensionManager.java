@@ -2,6 +2,7 @@ package com.aetherash.relic;
 
 import com.aetherash.core.AetherConfig;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.particle.ParticleTypes;
@@ -30,10 +31,18 @@ public class FrontierDimensionManager {
     };
 
     public static void registerEvents() {
+        // Clear pending build jobs & encounter caches on server stop so switching saves never leaks state across worlds (Task 04 & 07)
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            StrongholdBuildQueue.clearAll();
+            FrontierEncounterManager.clearSessionCaches();
+        });
+
         // Track player combat habits for T4 AI counter-adaptation + reputation penalty on kill
+        // Isolated skirmish/studio mock entities (Task 06) never pollute formal state!
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity.getWorld().isClient || !(entity.getWorld() instanceof ServerWorld sw)) return;
             if (source.getAttacker() instanceof ServerPlayerEntity sp && entity instanceof TacticalSquadEntity squad) {
+                if (squad.isSkirmishMock()) return;
                 FrontierSandboxState st = FrontierSandboxState.get(sw);
                 if (source.isIndirect()) st.rangedKills++;
                 else if (sp.getY() - entity.getY() >= 2.2) st.highGroundKills++;
@@ -41,7 +50,6 @@ public class FrontierDimensionManager {
 
                 int fIdx = squad.getFactionIndex();
                 st.factions[fIdx].playerReputation = Math.max(-100, st.factions[fIdx].playerReputation - 4);
-                // Killing a faction's enemy improves reputation with their hostile rivals slightly
                 for (int other = 0; other < 4; other++) {
                     if (other != fIdx && st.areHostile(fIdx, other)) {
                         st.factions[other].playerReputation = Math.min(100, st.factions[other].playerReputation + 2);
@@ -52,30 +60,34 @@ public class FrontierDimensionManager {
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            // Tick-sliced stronghold materialization (max 16 blocks/tick, zero lag)
             StrongholdBuildQueue.tick();
 
             ServerWorld frontier = server.getWorld(ASHEN_FRONTIER_KEY);
             if (frontier == null) return;
 
-            // 1. Daily Dark Forest Macro Simulation (configurable interval in aether-ash.json)
+            // 1. Daily Dark Forest Macro Simulation
             if (server.getTicks() % 200 == 0) {
                 FrontierSandboxState st = FrontierSandboxState.get(frontier);
                 int intervalDays = Math.max(1, AetherConfig.get().frontierSimIntervalDays);
                 long curDay = frontier.getTimeOfDay() / 24000L;
                 if (curDay >= st.lastSimWorldDay + intervalDays) {
                     st.lastSimWorldDay = curDay;
-                    String news = st.runDailyDarkForestTick();
-                    if (!news.isEmpty()) {
-                        for (ServerPlayerEntity p : frontier.getPlayers()) {
-                            p.sendMessage(Text.literal("§8[灰烬边疆战报] " + news), false);
+                    if (AetherConfig.get().pauseFrontierWhenEmpty && frontier.getPlayers().isEmpty()) {
+                        st.markDirty();
+                    } else {
+                        String news = st.runDailyDarkForestTick(frontier.getSeed());
+                        if (!news.isEmpty()) {
+                            for (ServerPlayerEntity p : frontier.getPlayers()) {
+                                p.sendMessage(Text.literal("§8[灰烬边疆战报] " + news), false);
+                            }
                         }
                     }
                 }
             }
 
-            // 2. Enforce Fixed +-640 Ash Mist Boundary + Trigger Stronghold Materialization
+            // 2. Enforce Fixed +-640 Ash Mist Boundary + Safe Stronghold Materialization + Frontline Encounter Tick (Tasks 04, 05, 07-12)
             if (server.getTicks() % 20 == 0) {
+                FrontierEncounterManager.tickOneSecond(frontier);
                 FrontierSandboxState st = FrontierSandboxState.get(frontier);
                 for (ServerPlayerEntity p : frontier.getPlayers()) {
                     double x = p.getX(), z = p.getZ();
@@ -87,20 +99,26 @@ public class FrontierDimensionManager {
                         p.sendMessage(Text.literal("§8[灰烬迷雾] §7已抵达灰烬边疆边界 (±" + BORDER_RADIUS + ")，前方迷雾不可穿越。"), true);
                     }
 
-                    // Check proximity to each of the 4 racial stronghold centers
                     if (AetherConfig.get().enableStrongholdBuildQueue) {
                         for (int f = 0; f < 4; f++) {
                             int bit = 1 << f;
                             if ((st.builtStrongholdMask & bit) != 0) continue;
+                            if (StrongholdBuildQueue.isJobActive(frontier, f)) continue;
+                            if (StrongholdBuildQueue.isAutoSiteRejected(frontier, f)) continue;
+
                             int sx = STRONGHOLD_COORDS[f][0];
                             int sz = STRONGHOLD_COORDS[f][1];
                             if (p.squaredDistanceTo(sx, p.getY(), sz) < 110.0 * 110.0) {
                                 int sy = Math.max(64, frontier.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, sx, sz));
-                                StrongholdBuildQueue.queueStronghold(frontier, new BlockPos(sx, sy, sz), f);
-                                st.builtStrongholdMask |= bit;
-                                st.markDirty();
-                                p.sendMessage(Text.literal("§6[据点实体化] §f前方正在分帧构筑 " + st.factions[f].colorCode
-                                        + st.factions[f].displayName + " §f前线哨堡 (" + sx + ", " + sz + ")！"), false);
+                                StrongholdBuildQueue.SiteCheckResult res = StrongholdBuildQueue.queueStronghold(
+                                        frontier, new BlockPos(sx, sy, sz), f, true);
+                                if (res.ok) {
+                                    p.sendMessage(Text.literal("§6[据点实体化] §f前方正在分帧构筑 " + st.factions[f].colorCode
+                                            + st.factions[f].displayName + " §f前线哨堡 (" + sx + ", " + sz + ")！§7" + res.reason), false);
+                                } else {
+                                    p.sendMessage(Text.literal("§e[据点选址保护] §f" + st.factions[f].colorCode
+                                            + st.factions[f].displayName + " §7(" + sx + "," + sz + ") " + res.reason), false);
+                                }
                             }
                         }
                     }
@@ -112,7 +130,7 @@ public class FrontierDimensionManager {
                 FrontierSandboxState st = FrontierSandboxState.get(frontier);
                 for (ServerPlayerEntity p : frontier.getPlayers()) {
                     int nearbySquad = frontier.getEntitiesByClass(TacticalSquadEntity.class,
-                            new Box(p.getBlockPos()).expand(48.0), e -> e.isAlive()).size();
+                            new Box(p.getBlockPos()).expand(48.0), e -> e.isAlive() && !e.isSkirmishMock()).size();
                     if (nearbySquad < 4 && p.getBlockPos().getSquaredDistance(0, p.getY(), 0) < 420 * 420) {
                         int sx = p.getBlockX() + (frontier.random.nextBoolean() ? 22 : -22);
                         int sz = p.getBlockZ() + (frontier.random.nextBoolean() ? 22 : -22);

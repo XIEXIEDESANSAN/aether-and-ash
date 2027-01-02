@@ -26,7 +26,27 @@ public class FrontierSandboxState extends PersistentState {
         public float tech = 1.0f;
         public float exposure = 0.20f;
         public int lastAction = 0;
-        public int playerReputation = 0;
+        public int playerReputation = 0; // Server-wide shared reputation (Task 19)
+
+        // Tasks 31-34 & 41-44: Persistent Leader Term & Dynamic Mandate State (SchemaVersion=1 compatible)
+        public String leaderName = "";
+        public int profileIdx = 0; // 0..5 (balanced/diplomat/pioneer/scholar/hawk/warden)
+        public int termNumber = 0;
+        public int termStartDay = 0;
+        public int currentMandate = 1; // 0..4 (trade/expand/research/retaliate/recover)
+        public int mandateTarget = -1;
+        public int daysInPolicy = 0;
+        public int pendingMandate = -1;
+        public int pendingStreak = 0;
+        public boolean inCrisis = false;
+        public int crisisRecoveryStreak = 0;
+        public float prevArmy = 20.0f;
+        public float termStartTerritory = 2.5f;
+        public float termStartTech = 1.0f;
+        public int mandateProgress = 0;
+        public boolean mandateCompleted = false;
+        public String lastTermSummary = "";
+        public int playerTradeBoostMask = 0;
 
         public FactionData(int index, String id, String displayName, String colorCode, int initRep) {
             this.index = index;
@@ -56,6 +76,24 @@ public class FrontierSandboxState extends PersistentState {
             t.putFloat("Exposure", exposure);
             t.putInt("LastAction", lastAction);
             t.putInt("Rep", playerReputation);
+            t.putString("LeaderName", leaderName);
+            t.putInt("ProfileIdx", profileIdx);
+            t.putInt("TermNumber", termNumber);
+            t.putInt("TermStartDay", termStartDay);
+            t.putInt("CurrentMandate", currentMandate);
+            t.putInt("MandateTarget", mandateTarget);
+            t.putInt("DaysInPolicy", daysInPolicy);
+            t.putInt("PendingMandate", pendingMandate);
+            t.putInt("PendingStreak", pendingStreak);
+            t.putBoolean("InCrisis", inCrisis);
+            t.putInt("CrisisRecoveryStreak", crisisRecoveryStreak);
+            t.putFloat("PrevArmy", prevArmy);
+            t.putFloat("TermStartTerritory", termStartTerritory);
+            t.putFloat("TermStartTech", termStartTech);
+            t.putInt("MandateProgress", mandateProgress);
+            t.putBoolean("MandateCompleted", mandateCompleted);
+            t.putString("LastTermSummary", lastTermSummary);
+            t.putInt("PlayerTradeBoostMask", playerTradeBoostMask);
             return t;
         }
 
@@ -67,21 +105,50 @@ public class FrontierSandboxState extends PersistentState {
             if (t.contains("Exposure", NbtElement.FLOAT_TYPE)) exposure = t.getFloat("Exposure");
             if (t.contains("LastAction", NbtElement.INT_TYPE)) lastAction = t.getInt("LastAction");
             if (t.contains("Rep", NbtElement.INT_TYPE)) playerReputation = t.getInt("Rep");
+            if (t.contains("LeaderName", NbtElement.STRING_TYPE)) leaderName = t.getString("LeaderName");
+            if (t.contains("ProfileIdx", NbtElement.INT_TYPE)) profileIdx = t.getInt("ProfileIdx");
+            if (t.contains("TermNumber", NbtElement.INT_TYPE)) termNumber = t.getInt("TermNumber");
+            if (t.contains("TermStartDay", NbtElement.INT_TYPE)) termStartDay = t.getInt("TermStartDay");
+            if (t.contains("CurrentMandate", NbtElement.INT_TYPE)) currentMandate = t.getInt("CurrentMandate");
+            if (t.contains("MandateTarget", NbtElement.INT_TYPE)) mandateTarget = t.getInt("MandateTarget");
+            if (t.contains("DaysInPolicy", NbtElement.INT_TYPE)) daysInPolicy = t.getInt("DaysInPolicy");
+            if (t.contains("PendingMandate", NbtElement.INT_TYPE)) pendingMandate = t.getInt("PendingMandate");
+            if (t.contains("PendingStreak", NbtElement.INT_TYPE)) pendingStreak = t.getInt("PendingStreak");
+            if (t.contains("InCrisis", NbtElement.BYTE_TYPE)) inCrisis = t.getBoolean("InCrisis");
+            if (t.contains("CrisisRecoveryStreak", NbtElement.INT_TYPE)) crisisRecoveryStreak = t.getInt("CrisisRecoveryStreak");
+            if (t.contains("PrevArmy", NbtElement.FLOAT_TYPE)) prevArmy = t.getFloat("PrevArmy");
+            if (t.contains("TermStartTerritory", NbtElement.FLOAT_TYPE)) termStartTerritory = t.getFloat("TermStartTerritory");
+            if (t.contains("TermStartTech", NbtElement.FLOAT_TYPE)) termStartTech = t.getFloat("TermStartTech");
+            if (t.contains("MandateProgress", NbtElement.INT_TYPE)) mandateProgress = t.getInt("MandateProgress");
+            if (t.contains("MandateCompleted", NbtElement.BYTE_TYPE)) mandateCompleted = t.getBoolean("MandateCompleted");
+            if (t.contains("LastTermSummary", NbtElement.STRING_TYPE)) lastTermSummary = t.getString("LastTermSummary");
+            if (t.contains("PlayerTradeBoostMask", NbtElement.INT_TYPE)) playerTradeBoostMask = t.getInt("PlayerTradeBoostMask");
         }
     }
 
     public int simDay = 0;
     public float maxWorldResources = 480.0f;
     public float worldResourcesLeft = 480.0f;
-    public float relationHumanAsh = -0.35f; // Legacy field kept in sync with rel[0][3]
+    public float relationHumanAsh = -0.35f;
     public final float[][] relations = new float[4][4];
     public long lastSimWorldDay = -1L;
-    public int builtStrongholdMask = 0; // Bitmask: 1=Human, 2=Dwarf, 4=Elf, 8=Ash
+    public int builtStrongholdMask = 0;
 
-    // Player combat-habit telemetry for T4 Adaptive Commanders
+    // Player combat-habit telemetry for T4 Adaptive Commanders (with daily recency decay - Task 20)
     public int rangedKills = 0;
     public int highGroundKills = 0;
     public int meleeKills = 0;
+
+    // Round 2 (Tasks 07-12): "Who Gets the Iron" Frontline Encounter Persistent State
+    public int encounterId = 1;
+    public int encounterPhase = 0; // 0=READY, 1=ACTIVE, 2=RESOLVED
+    public int encounterSupplyChoice = -1; // -1=none/spectate, 0=Human, 3=Ash
+    public String encounterSupplierName = "";
+    public int encounterCaptureProgress = 0; // -15 (Ash) .. +15 (Human)
+    public int encounterElapsedSeconds = 0; // 0..180
+    public int encounterWinner = -1; // -1=draw/none, 0=Human, 3=Ash
+    public boolean encounterRewardApplied = false;
+    public String lastEncounterSummary = "尚无已结算的前线遭遇";
 
     public final FactionData humanFrontier = new FactionData(IDX_HUMAN, "human_frontier", "人类边境领", "§b", 10);
     public final FactionData deepforgeDwarf = new FactionData(IDX_DWARF, "deepforge_dwarf", "深炉矮人", "§6", 5);
@@ -99,12 +166,12 @@ public class FrontierSandboxState extends PersistentState {
                 relations[i][j] = (i == j) ? 1.0f : 0.0f;
             }
         }
-        setRelation(IDX_HUMAN, IDX_DWARF, 0.28f);  // Trade Pact
-        setRelation(IDX_HUMAN, IDX_ELF, 0.10f);    // Neutral
-        setRelation(IDX_HUMAN, IDX_ASH, -0.45f);   // Border Skirmish
-        setRelation(IDX_DWARF, IDX_ELF, -0.10f);   // Neutral/cool
-        setRelation(IDX_DWARF, IDX_ASH, -0.58f);   // Total War
-        setRelation(IDX_ELF, IDX_ASH, -0.35f);     // Border Skirmish
+        setRelation(IDX_HUMAN, IDX_DWARF, 0.28f);
+        setRelation(IDX_HUMAN, IDX_ELF, 0.10f);
+        setRelation(IDX_HUMAN, IDX_ASH, -0.45f);
+        setRelation(IDX_DWARF, IDX_ELF, -0.10f);
+        setRelation(IDX_DWARF, IDX_ASH, -0.58f);
+        setRelation(IDX_ELF, IDX_ASH, -0.35f);
     }
 
     public static FrontierSandboxState get(ServerWorld world) {
@@ -165,13 +232,23 @@ public class FrontierSandboxState extends PersistentState {
     }
 
     public String runDailyDarkForestTick() {
+        return runDailyDarkForestTick(20270101L);
+    }
+
+    public String runDailyDarkForestTick(long worldSeed) {
         simDay++;
         StringBuilder news = new StringBuilder();
+        FrontierLeaderManager.ensureLeadersAndTransitions(this, worldSeed, news);
         AetherConfig cfg = AetherConfig.get();
         float evoMult = (float) cfg.aiEvolutionSpeed;
         float dipMult = (float) cfg.diplomacyFrequency;
 
-        // 1. Anti-Snowball Coalition check (抗霸同盟)
+        // Task 20: Daily recency decay so T4 counter-adaptation shifts when players change tactics
+        rangedKills = (int) Math.floor(rangedKills * 0.85);
+        highGroundKills = (int) Math.floor(highGroundKills * 0.85);
+        meleeKills = (int) Math.floor(meleeKills * 0.85);
+
+        // 1. Anti-Snowball Coalition check
         float totalPow = 0f;
         for (FactionData f : factions) totalPow += f.compositePower();
         for (FactionData hegemon : factions) {
@@ -201,16 +278,18 @@ public class FrontierSandboxState extends PersistentState {
             }
         }
 
-        // 3. Racial multipliers: [expandMult, techMult]
         float[][] racialTraits = {
-                {1.00f, 1.00f}, // Human: balanced
-                {1.15f, 1.15f}, // Dwarf: strong mining & forge tech
-                {0.85f, 1.25f}, // Elf: high arcane tech, lower expansion
-                {1.25f, 0.90f}  // Ash: aggressive expansion
+                {1.00f, 1.00f},
+                {1.15f, 1.15f},
+                {0.85f, 1.25f},
+                {1.25f, 0.90f}
         };
 
         for (FactionData me : factions) {
-            FactionData target = pickPrimaryRival(me);
+            FrontierLeaderManager.runDailyMandateCouncil(this, me, news);
+            FactionData target = (me.currentMandate == 3 && me.mandateTarget >= 0 && me.mandateTarget < 4 && me.mandateTarget != me.index)
+                    ? factions[me.mandateTarget]
+                    : pickPrimaryRival(me);
             stepFaction(me, target, racialTraits[me.index][0], racialTraits[me.index][1] * evoMult, dipMult, news);
         }
 
@@ -218,7 +297,7 @@ public class FrontierSandboxState extends PersistentState {
         return news.toString();
     }
 
-    private FactionData pickPrimaryRival(FactionData me) {
+    public FactionData pickPrimaryRival(FactionData me) {
         FactionData worst = factions[(me.index + 1) % 4];
         float lowestScore = Float.MAX_VALUE;
         for (FactionData f : factions) {
@@ -248,27 +327,27 @@ public class FrontierSandboxState extends PersistentState {
                 rel >= 0.55f ? 1.0 : 0.0,
                 Math.min(1.0, simDay / 90.0)
         };
-        int act = DarkForestBrain.predict(obs);
-        // Prevent 0-army suicide strikes & prevent allied betrayal unless dark forest scarcity < 15%
+        int act = FrontierLeaderManager.selectGuidedAction(this, me, obs);
         if (act == 5 && (me.army < 8.0f || (rel >= 0.55f && worldResourcesLeft > maxWorldResources * 0.15f))) {
             act = me.resources >= 14.0f ? 3 : 2;
         }
         me.lastAction = act;
+        boolean raidWon = false;
 
         float upkeep = (me.army * 0.13f + me.territory * 0.28f) * (act == 0 ? 0.55f : 1.0f);
         me.resources = Math.max(0.0f, me.resources - upkeep);
 
         switch (act) {
-            case 0: // HIDE
+            case 0:
                 me.exposure = Math.max(0.05f, me.exposure - 0.12f);
                 float h = Math.min(worldResourcesLeft, 3.5f);
                 worldResourcesLeft -= h;
                 me.resources += h;
                 break;
-            case 1: // SCOUT
+            case 1:
                 me.exposure = Math.min(1.0f, me.exposure + 0.04f);
                 break;
-            case 2: // EXPAND
+            case 2:
                 me.exposure = Math.min(1.0f, me.exposure + 0.13f);
                 float c = Math.min(worldResourcesLeft, 10.0f * expMult);
                 worldResourcesLeft -= c;
@@ -278,7 +357,7 @@ public class FrontierSandboxState extends PersistentState {
                     me.army = Math.min(120.0f, me.army + 2.6f * expMult);
                 }
                 break;
-            case 3: // TECH
+            case 3:
                 if (me.resources >= 12.0f) {
                     me.resources -= 12.0f;
                     me.exposure = Math.min(1.0f, me.exposure + 0.15f);
@@ -287,14 +366,16 @@ public class FrontierSandboxState extends PersistentState {
                         .append(String.format("%.1f", me.tech)).append("！ ");
                 }
                 break;
-            case 4: // DIPLOMACY
-                FactionData partner = pickBestDiplomaticPartner(me);
+            case 4:
+                FactionData partner = (me.currentMandate == 0 && me.mandateTarget >= 0 && me.mandateTarget < 4 && me.mandateTarget != me.index)
+                        ? factions[me.mandateTarget]
+                        : pickBestDiplomaticPartner(me);
                 adjustRelation(me.index, partner.index, 0.18f * dipMult);
                 if (getRelation(me.index, partner.index) >= 0.55f) {
                     news.append("§a🤝 ").append(me.displayName).append(" 与 ").append(partner.displayName).append(" 缔结同盟协防！ ");
                 }
                 break;
-            case 5: // STRIKE
+            case 5:
                 me.exposure = Math.min(1.0f, me.exposure + 0.20f);
                 setRelation(me.index, other.index, Math.min(rel - 0.45f, -0.60f));
                 float atk = me.compositePower();
@@ -305,12 +386,14 @@ public class FrontierSandboxState extends PersistentState {
                     me.resources += loot;
                     other.army = Math.max(6.0f, other.army * 0.74f);
                     me.army = Math.max(6.0f, me.army * 0.88f);
+                    raidWon = true;
                     news.append("§c⚔ ").append(me.displayName).append(" 突袭 ").append(other.displayName).append(" 掠夺补给！ ");
                 } else {
                     me.army = Math.max(6.0f, me.army * 0.72f);
                 }
                 break;
         }
+        FrontierLeaderManager.updateMandateProgress(this, me, act, raidWon, news);
     }
 
     private FactionData pickBestDiplomaticPartner(FactionData me) {
@@ -350,6 +433,18 @@ public class FrontierSandboxState extends PersistentState {
             }
         }
         nbt.put("RelMatrix", relNbt);
+
+        NbtCompound enc = new NbtCompound();
+        enc.putInt("Id", encounterId);
+        enc.putInt("Phase", encounterPhase);
+        enc.putInt("SupplyChoice", encounterSupplyChoice);
+        enc.putString("SupplierName", encounterSupplierName);
+        enc.putInt("CaptureProgress", encounterCaptureProgress);
+        enc.putInt("ElapsedSeconds", encounterElapsedSeconds);
+        enc.putInt("Winner", encounterWinner);
+        enc.putBoolean("RewardApplied", encounterRewardApplied);
+        enc.putString("LastSummary", lastEncounterSummary);
+        nbt.put("FrontlineEncounter", enc);
         return nbt;
     }
 
@@ -377,6 +472,18 @@ public class FrontierSandboxState extends PersistentState {
                     }
                 }
             }
+        }
+        if (nbt.contains("FrontlineEncounter", NbtElement.COMPOUND_TYPE)) {
+            NbtCompound enc = nbt.getCompound("FrontlineEncounter");
+            if (enc.contains("Id", NbtElement.INT_TYPE)) st.encounterId = enc.getInt("Id");
+            if (enc.contains("Phase", NbtElement.INT_TYPE)) st.encounterPhase = enc.getInt("Phase");
+            if (enc.contains("SupplyChoice", NbtElement.INT_TYPE)) st.encounterSupplyChoice = enc.getInt("SupplyChoice");
+            if (enc.contains("SupplierName", NbtElement.STRING_TYPE)) st.encounterSupplierName = enc.getString("SupplierName");
+            if (enc.contains("CaptureProgress", NbtElement.INT_TYPE)) st.encounterCaptureProgress = enc.getInt("CaptureProgress");
+            if (enc.contains("ElapsedSeconds", NbtElement.INT_TYPE)) st.encounterElapsedSeconds = enc.getInt("ElapsedSeconds");
+            if (enc.contains("Winner", NbtElement.INT_TYPE)) st.encounterWinner = enc.getInt("Winner");
+            if (enc.contains("RewardApplied", NbtElement.BYTE_TYPE)) st.encounterRewardApplied = enc.getBoolean("RewardApplied");
+            if (enc.contains("LastSummary", NbtElement.STRING_TYPE)) st.lastEncounterSummary = enc.getString("LastSummary");
         }
         return st;
     }

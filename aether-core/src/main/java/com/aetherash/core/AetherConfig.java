@@ -31,6 +31,8 @@ public class AetherConfig {
     public int frontierSimIntervalDays = 1;
     public double diplomacyFrequency = 1.0;
     public boolean enableStrongholdBuildQueue = true;
+    public boolean pauseFrontierWhenEmpty = false;
+    public boolean enableTermVeinRegen = true;
 
     public static AetherConfig get() {
         return INSTANCE;

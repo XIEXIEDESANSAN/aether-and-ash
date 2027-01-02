@@ -1,0 +1,27 @@
+{
+  "design_version": 1,
+  "environment": "frontier_java_v1",
+  "term_days": 12,
+  "architecture": [12, 16, 6],
+  "base_seed": 20270101,
+  "default_preset": "standard",
+  "default_workers": 1,
+  "checkpoint_every": 5,
+  "validation_every": 10,
+  "presets": {
+    "smoke":    {"generations": 2,   "population": 4,  "seeds_per_generation": 1, "validation_seeds": 2,  "test_seeds": 2,   "restarts": 1, "eligible_for_export": false},
+    "standard": {"generations": 100, "population": 16, "seeds_per_generation": 3, "validation_seeds": 12, "test_seeds": 30,  "restarts": 1, "eligible_for_export": true},
+    "long":     {"generations": 300, "population": 24, "seeds_per_generation": 6, "validation_seeds": 24, "test_seeds": 100, "restarts": 3, "eligible_for_export": true}
+  },
+  "metrics": ["security", "reserve", "trade", "land", "research", "raid", "concealment"],
+  "profiles": {
+    "balanced":   {"name": "均衡派", "weights": [25, 15, 14, 14, 14, 10, 8]},
+    "diplomat":   {"name": "外交家", "weights": [20, 10, 46,  6,  8,  0, 10]},
+    "pioneer":    {"name": "开拓者", "weights": [20, 12,  6, 45,  7,  5, 5]},
+    "scholar":    {"name": "学者",   "weights": [20, 12,  8,  6, 46,  0, 8]},
+    "hawk":       {"name": "鹰派",   "weights": [23, 10,  0,  8,  9, 48, 2]},
+    "warden":     {"name": "守成派", "weights": [30, 26,  8,  4,  6,  0, 26]}
+  },
+  "penalties": {"idle_fraction": 20, "failed_raid_fraction": 15, "supply_crisis_fraction": 15},
+  "gates": {"max_idle_fraction": 0.15, "max_security_drop_vs_balanced": 0.10, "min_specialty_gain_vs_balanced": 0.05}
+}

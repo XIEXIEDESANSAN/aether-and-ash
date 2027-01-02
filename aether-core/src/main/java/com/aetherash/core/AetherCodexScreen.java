@@ -29,7 +29,8 @@ public class AetherCodexScreen extends Screen {
             "八、三大Boss攻略与防逃课机制",
             "九、开服热重载配置与实用指令",
             "十、灰烬边疆：四大种族与动态外交",
-            "十一、世界观残页：苍穹裂隙大灾变"
+            "十一、世界观残页：苍穹裂隙大灾变",
+            "十二、主世界开荒前三步路线"
     };
 
     private static final String[] ICON_IDS = {
@@ -44,7 +45,8 @@ public class AetherCodexScreen extends Screen {
             "relic_ruin:ashen_greatsword",
             "aether_core:frontier_compass",
             "relic_ruin:frontier_war_map",
-            "relic_ruin:frontier_rift_key"
+            "relic_ruin:frontier_rift_key",
+            "arcane_forge:ironwood_wand"
     };
 
     private static final String[][] PAGES = {
@@ -64,7 +66,7 @@ public class AetherCodexScreen extends Screen {
                     "• [秘法琥珀]：挖原版煤矿/铜矿 9% 伴生掉落 / 流浪工匠兑换。",
                     "• [苍穹矿石]：主世界 Y=-58~20 生成，铁镐及以上开采。",
                     "• [猩红结晶]：每第7夜【猩红蚀月】击杀敌怪40%掉 / 守夜结算。",
-                    "• [虚空晶碎]：末地虚空方尖碑宝箱 / 秘典学者高阶兑换。",
+                    "• [虚空晶碎]：黑曜石×4+末影珍珠合成×2 / 遗迹宝箱 / 学者兑换。",
                     "• [暗影魔筋/余烬核心/瘴疫毒腺]：击杀对应荒野精英怪掉落。"
             },
             {
@@ -138,6 +140,16 @@ public class AetherCodexScreen extends Screen {
                     "  而残存的核心战区被灰烬迷雾封锁，化作资源有限的【灰烬边疆】。",
                     "• 四大种族至今在迷雾中猜疑、结盟或先发打击——",
                     "  你的每一箱补给与每一场介入，都将改写边疆的最终纪元。"
+            },
+            {
+                    "【主世界开荒前三步：淬火 → 装杖 → 裂隙之钥】",
+                    "① 首次淬火：6石砖+铁桶+铁锭合【淬火水槽】并注水，烧铜/铁锭",
+                    "   得炽热坯料，右键水槽产出【淬火铜锭】与【灰铁锭】。",
+                    "② 首次装杖：挖煤/铜矿(9%伴生)获【秘法琥珀】，合【铁木法杖】",
+                    "   (琥珀+淬火铜锭+木棍)与【流光照明卷轴】(纸+琥珀+2火把或萤石粉)；",
+                    "   副手持卷轴、主手潜行右键装杖，右键解密(+35%)或实战(+5%)。",
+                    "③ 边疆裂隙之钥：3苍穹碎晶(铁矿11%)+1余烬钢锭(铁+煤+烈焰粉)",
+                    "   +1虚空晶碎(4黑曜石+末影珍珠)，集齐即可开启灰烬边疆！"
             }
     };
 
@@ -153,7 +165,8 @@ public class AetherCodexScreen extends Screen {
             {"relic_ruin:ashen_greatsword", "relic_ruin:cinder_heart", "relic_ruin:aether_crown", "relic_ruin:aetherblade"},
             {"aether_core:aether_codex", "aether_core:portable_workbench"},
             {"relic_ruin:frontier_rift_key", "relic_ruin:frontier_war_map", "relic_ruin:temp_scaffold"},
-            {"relic_ruin:ashen_knight_trophy", "relic_ruin:cinder_warden_trophy", "relic_ruin:sovereign_trophy"}
+            {"relic_ruin:ashen_knight_trophy", "relic_ruin:cinder_warden_trophy", "relic_ruin:sovereign_trophy"},
+            {"aether_core:quenching_trough", "arcane_forge:ironwood_wand", "arcane_forge:scroll_lumos_orb", "relic_ruin:frontier_rift_key"}
     };
 
     public AetherCodexScreen() {

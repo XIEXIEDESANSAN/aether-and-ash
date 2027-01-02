@@ -1,5 +1,6 @@
 package com.aetherash.relic;
 
+import com.aetherash.core.AetherConfig;
 import com.aetherash.core.AetherToolMaterials;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.LivingEntity;
@@ -34,6 +35,12 @@ public class AshenGreatswordItem extends SwordItem {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         if (!world.isClient && world instanceof ServerWorld sw) {
+            // Task 26: Apply overworldPowerScale strictly to this mod's active wave damage in Overworld only
+            float scale = sw.getRegistryKey().equals(World.OVERWORLD)
+                    ? (float) AetherConfig.get().overworldPowerScale
+                    : 1.0f;
+            float waveDmg = 8.0f * scale;
+
             Vec3d start = user.getEyePos();
             Vec3d dir = user.getRotationVector();
             Set<LivingEntity> hitSet = new HashSet<>();
@@ -45,7 +52,7 @@ public class AshenGreatswordItem extends SwordItem {
                 sw.spawnParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.0);
                 for (HostileEntity mob : sw.getEntitiesByClass(HostileEntity.class, new Box(p.x - 1.3, p.y - 1.2, p.z - 1.3, p.x + 1.3, p.y + 1.2, p.z + 1.3), LivingEntity::isAlive)) {
                     if (hitSet.add(mob)) {
-                        mob.damage(sw.getDamageSources().playerAttack(user), 8.0f);
+                        mob.damage(sw.getDamageSources().playerAttack(user), waveDmg);
                         mob.setOnFireFor(5);
                     }
                 }
@@ -59,6 +66,6 @@ public class AshenGreatswordItem extends SwordItem {
 
     @Override
     public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        tooltip.add(Text.literal("焦炎骑士专属掉落：右键向前斩出11格燃烧剑气波，穿透敌人造成9.5伤害并点燃 (4秒CD)").formatted(Formatting.GOLD));
+        tooltip.add(Text.literal("焦炎骑士专属掉落：右键向前斩出11格燃烧剑气波，基础伤害8.0并点燃(主世界受overworldPowerScale调节，4.5秒CD)").formatted(Formatting.GOLD));
     }
 }

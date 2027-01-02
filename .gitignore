@@ -11,3 +11,5 @@ release_jars/
 releases/
 __pycache__/
 *.pyc
+dark_forest_sim/runs/
+cloud_verify_*/

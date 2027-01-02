@@ -61,8 +61,8 @@ public class SpellScrollItem extends Item {
         if (spell != null) {
             tooltip.add(Text.literal("§b法术卷轴 §7| §f耗蓝: " + (int) spell.manaCost + " | 冷却: " + String.format("%.1fs", spell.cooldownTicks / 20.0f)));
             tooltip.add(Text.literal("§7" + spell.desc));
-            tooltip.add(Text.literal("§e右键：§f未学会时打开符文解密；学会后可徒手直放"));
-            tooltip.add(Text.literal("§d法杖装填：§f副手持此卷轴，主手持法杖潜行+右键写入槽位(可边战边悟)"));
+            tooltip.add(Text.literal("§e途径1·解密：§f未学会时右键解密(每次 +35%，约3次满级)；学会后徒手直放"));
+            tooltip.add(Text.literal("§d途径2·实战：§f副手持卷轴，主手持法杖潜行+右键装填，有效施法 +5%/次(1.5s冷却)"));
         }
     }
 }

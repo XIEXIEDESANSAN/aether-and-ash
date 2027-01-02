@@ -214,7 +214,8 @@ public class RelicRuinMod implements ModInitializer {
         BossArenaManager.registerEvents();
         VillageFortifier.registerEvents();
         FrontierDimensionManager.registerEvents();
+        FrontierEncounterManager.registerEvents();
         FrontierCommands.register();
-        LOGGER.info("[Relic & Ruin v7.2.0] Initialized successfully (4-Faction Ashen Frontier + 5-Tier Diplomacy + Stronghold Queue).");
+        LOGGER.info("[Relic & Ruin v7.2.0] Initialized successfully (4-Faction Ashen Frontier + 5-Tier Diplomacy + Stronghold Queue + Frontline Encounter).");
     }
 }

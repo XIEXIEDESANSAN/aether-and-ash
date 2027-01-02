@@ -27,11 +27,15 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class TacticalSquadEntity extends HostileEntity {
+    public static final String SKIRMISH_MOCK_TAG = "aether_skirmish_mock";
+
     protected int evolutionTier = 1; // T1..T4
     protected String counterTag = "常规";
     protected int tacticalTick = 0;
     protected int scaffoldCooldown = 0;
     protected int arcaneBurstCooldown = 0;
+    protected boolean skirmishMock = false;
+    protected boolean studioForceTargetPlayer = false;
 
     public TacticalSquadEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
@@ -39,6 +43,20 @@ public class TacticalSquadEntity extends HostileEntity {
 
     public int getFactionIndex() {
         return FrontierSandboxState.IDX_ASH;
+    }
+
+    public boolean isSkirmishMock() {
+        return skirmishMock;
+    }
+
+    public void setSkirmishMock(boolean mock, boolean forceTargetPlayer) {
+        this.skirmishMock = mock;
+        this.studioForceTargetPlayer = forceTargetPlayer;
+        if (mock) {
+            this.addCommandTag(SKIRMISH_MOCK_TAG);
+        } else {
+            this.getCommandTags().remove(SKIRMISH_MOCK_TAG);
+        }
     }
 
     public static DefaultAttributeContainer.Builder createSquadAttributes() {
@@ -60,8 +78,8 @@ public class TacticalSquadEntity extends HostileEntity {
 
         int fIdx = getFactionIndex();
         double baseHp = switch (fIdx) {
-            case FrontierSandboxState.IDX_DWARF -> 44.0; // Heavy siege dwarves
-            case FrontierSandboxState.IDX_ELF -> 28.0;   // Agile arcane elves
+            case FrontierSandboxState.IDX_DWARF -> 44.0;
+            case FrontierSandboxState.IDX_ELF -> 28.0;
             default -> 32.0;
         };
         double hp = baseHp + (evolutionTier - 1) * 14.0;
@@ -78,7 +96,6 @@ public class TacticalSquadEntity extends HostileEntity {
             getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(spd);
         }
 
-        // Racial Gear Visuals
         switch (fIdx) {
             case FrontierSandboxState.IDX_DWARF -> {
                 equipStack(EquipmentSlot.MAINHAND, new ItemStack(evolutionTier >= 3 ? Items.DIAMOND_AXE : Items.IRON_PICKAXE));
@@ -99,7 +116,7 @@ public class TacticalSquadEntity extends HostileEntity {
                 }
                 if (evolutionTier >= 4) equipStack(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
             }
-            default -> { // Ash Clan
+            default -> {
                 equipStack(EquipmentSlot.MAINHAND, new ItemStack(evolutionTier >= 3 ? Items.IRON_AXE : Items.IRON_SWORD));
                 if (evolutionTier >= 2) {
                     equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
@@ -115,9 +132,10 @@ public class TacticalSquadEntity extends HostileEntity {
             case FrontierSandboxState.IDX_ELF -> "§a星林游侠";
             default -> "§c灰烬战帮";
         };
+        String mockPrefix = skirmishMock ? "§7[演习] " : "";
         String tagSuffix = (evolutionTier >= 4 && !"常规".equals(this.counterTag)) ? (" §6[" + this.counterTag + "]") : "";
-        setCustomName(Text.literal(factionLabel + " §eT" + evolutionTier + tagSuffix));
-        setCustomNameVisible(evolutionTier >= 3);
+        setCustomName(Text.literal(mockPrefix + factionLabel + " §eT" + evolutionTier + tagSuffix));
+        setCustomNameVisible(evolutionTier >= 3 || skirmishMock);
     }
 
     @Override
@@ -127,25 +145,43 @@ public class TacticalSquadEntity extends HostileEntity {
         this.goalSelector.add(5, new WanderAroundFarGoal(this, 0.85));
         this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 12.0f));
         this.targetSelector.add(1, new RevengeGoal(this));
-        // Diplomatic faction-vs-faction targeting! Allies do not fight each other.
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, TacticalSquadEntity.class, 10, true, false,
                 other -> {
+                    if (this.studioForceTargetPlayer) return false;
                     if (!(other instanceof TacticalSquadEntity squad)) return false;
                     if (squad.getFactionIndex() == this.getFactionIndex()) return false;
+                    if (this.skirmishMock != squad.skirmishMock) return false;
                     if (this.getWorld() instanceof ServerWorld sw) {
                         return FrontierSandboxState.get(sw).areHostile(this.getFactionIndex(), squad.getFactionIndex());
                     }
                     return true;
                 }));
-        // Respect player reputation: if player has >= 30 rep with this faction, don't aggro unprovoked!
         this.targetSelector.add(3, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false,
                 player -> {
+                    if (this.studioForceTargetPlayer) return true;
                     if (this.getWorld() instanceof ServerWorld sw) {
                         FrontierSandboxState st = FrontierSandboxState.get(sw);
                         return st.factions[this.getFactionIndex()].playerReputation < 30;
                     }
                     return true;
                 }));
+    }
+
+    @Override
+    protected void dropLoot(DamageSource source, boolean causedByPlayer) {
+        if (skirmishMock) return;
+        super.dropLoot(source, causedByPlayer);
+    }
+
+    @Override
+    protected void dropEquipment(DamageSource source, int lootingMultiplier, boolean allowDrops) {
+        if (skirmishMock) return;
+        super.dropEquipment(source, lootingMultiplier, allowDrops);
+    }
+
+    @Override
+    public boolean shouldDropXp() {
+        return !skirmishMock && super.shouldDropXp();
     }
 
     @Override
@@ -162,12 +198,18 @@ public class TacticalSquadEntity extends HostileEntity {
         if (target == null || !target.isAlive()) return;
 
         int fIdx = getFactionIndex();
+        // Task 22: Truce/peace immediately clears stale aggro between squads of non-hostile factions
+        if (!studioForceTargetPlayer && target instanceof TacticalSquadEntity otherSquad) {
+            if (!FrontierSandboxState.get(sw).areHostile(fIdx, otherSquad.getFactionIndex())) {
+                setTarget(null);
+                return;
+            }
+        }
 
-        // T2: Squad Blackboard — share target with nearby same-faction allies & tactical retreat/heal below 25% HP
         if (evolutionTier >= 2) {
             List<TacticalSquadEntity> allies = sw.getEntitiesByClass(
                     TacticalSquadEntity.class, getBoundingBox().expand(16.0),
-                    e -> e != this && e.isAlive() && e.getFactionIndex() == fIdx);
+                    e -> e != this && e.isAlive() && e.getFactionIndex() == fIdx && e.skirmishMock == this.skirmishMock);
             for (TacticalSquadEntity ally : allies) {
                 if (ally.getTarget() == null) ally.setTarget(target);
             }
@@ -178,13 +220,10 @@ public class TacticalSquadEntity extends HostileEntity {
             }
         }
 
-        // Racial Signature Combat AI:
-        // Deepforge Dwarves: Fortress Shield Wall below 50% HP
         if (fIdx == FrontierSandboxState.IDX_DWARF && getHealth() < getMaxHealth() * 0.50f && !hasStatusEffect(StatusEffects.RESISTANCE)) {
             addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 80, 0));
             sw.spawnParticles(ParticleTypes.FLAME, getX(), getY() + 1.0, getZ(), 6, 0.4, 0.4, 0.4, 0.02);
         }
-        // Starwood Elves: Arcane Skirmish Bolt at mid-range (6..16 blocks) + Rune Ward
         if (fIdx == FrontierSandboxState.IDX_ELF && arcaneBurstCooldown <= 0) {
             double distSq = squaredDistanceTo(target);
             if (distSq >= 36.0 && distSq <= 256.0 && canSee(target)) {
@@ -209,7 +248,7 @@ public class TacticalSquadEntity extends HostileEntity {
             }
         }
 
-        // T3: Sapper Bridging & Climbing with auto-decaying TempScaffoldBlock! (Dwarves build faster)
+        // T3: Sapper Bridging & Climbing with auto-decaying TempScaffoldBlock
         if (evolutionTier >= 3 && scaffoldCooldown <= 0) {
             double dy = target.getY() - getY();
             double horiz = Math.hypot(target.getX() - getX(), target.getZ() - getZ());
@@ -220,7 +259,14 @@ public class TacticalSquadEntity extends HostileEntity {
                     sw.setBlockState(below, RelicRuinMod.TEMP_SCAFFOLD.getDefaultState(), 3);
                     setPosition(getX(), getY() + 1.05, getZ());
                     sw.playSound(null, below, SoundEvents.BLOCK_SCAFFOLDING_PLACE, SoundCategory.HOSTILE, 0.8f, 1.0f);
-                    scaffoldCooldown = ("登城".equals(counterTag) && evolutionTier >= 4) ? Math.min(20, baseCd) : baseCd;
+                    if ("登城".equals(counterTag) && evolutionTier >= 4) {
+                        // Task 21 telegraph: rapid climb smoke puff + heavy step cue (counterplay: break TempScaffold / knockback)
+                        sw.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 0.2, getZ(), 6, 0.25, 0.1, 0.25, 0.02);
+                        sw.playSound(null, below, SoundEvents.ENTITY_IRON_GOLEM_STEP, SoundCategory.HOSTILE, 0.7f, 1.25f);
+                        scaffoldCooldown = Math.min(20, baseCd);
+                    } else {
+                        scaffoldCooldown = baseCd;
+                    }
                 }
             } else if (horiz >= 3.0 && horiz <= 14.0) {
                 Vec3d stepDir = new Vec3d(target.getX() - getX(), 0, target.getZ() - getZ()).normalize();
@@ -233,13 +279,15 @@ public class TacticalSquadEntity extends HostileEntity {
             }
         }
 
-        // T4: Adaptive Commander perks
         if (evolutionTier >= 4) {
             if ("破弓".equals(counterTag) && squaredDistanceTo(target) > 49.0) {
                 addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 1));
+                sw.spawnParticles(ParticleTypes.CLOUD, getX(), getY() + 0.3, getZ(), 4, 0.25, 0.1, 0.25, 0.02);
             } else if ("铁壁".equals(counterTag) && tacticalTick % 90 == 0) {
+                // Task 21 telegraph: golden wax aura + metallic chime signals 3s Resistance window (counterplay: kite 3s)
                 addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 0));
-                sw.spawnParticles(ParticleTypes.ENCHANT, getX(), getY() + 1.2, getZ(), 8, 0.5, 0.5, 0.5, 0.05);
+                sw.spawnParticles(ParticleTypes.WAX_ON, getX(), getY() + 1.1, getZ(), 12, 0.5, 0.5, 0.5, 0.04);
+                sw.playSound(null, getBlockPos(), SoundEvents.BLOCK_ANVIL_PLACE, SoundCategory.HOSTILE, 0.35f, 1.5f);
             }
         }
     }
@@ -248,6 +296,11 @@ public class TacticalSquadEntity extends HostileEntity {
     public boolean damage(DamageSource source, float amount) {
         if (evolutionTier >= 4 && "破弓".equals(counterTag) && source.isIndirect()) {
             amount *= 0.55f;
+            if (getWorld() instanceof ServerWorld sw) {
+                // Task 21 telegraph: visible deflection spark + shield block cue (counterplay: switch to melee/flank)
+                sw.spawnParticles(ParticleTypes.SWEEP_ATTACK, getX(), getY() + 1.2, getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+                sw.playSound(null, getBlockPos(), SoundEvents.ITEM_SHIELD_BLOCK, SoundCategory.HOSTILE, 0.85f, 1.15f);
+            }
         }
         return super.damage(source, amount);
     }
@@ -258,6 +311,8 @@ public class TacticalSquadEntity extends HostileEntity {
         nbt.putInt("SchemaVersion", 1);
         nbt.putInt("EvolutionTier", evolutionTier);
         nbt.putString("CounterTag", counterTag);
+        nbt.putBoolean("IsSkirmishMock", skirmishMock);
+        nbt.putBoolean("StudioForceTargetPlayer", studioForceTargetPlayer);
     }
 
     @Override
@@ -265,6 +320,8 @@ public class TacticalSquadEntity extends HostileEntity {
         super.readCustomDataFromNbt(nbt);
         if (nbt.contains("EvolutionTier", NbtElement.INT_TYPE)) evolutionTier = nbt.getInt("EvolutionTier");
         if (nbt.contains("CounterTag", NbtElement.STRING_TYPE)) counterTag = nbt.getString("CounterTag");
+        if (nbt.contains("IsSkirmishMock", NbtElement.BYTE_TYPE)) skirmishMock = nbt.getBoolean("IsSkirmishMock");
+        if (nbt.contains("StudioForceTargetPlayer", NbtElement.BYTE_TYPE)) studioForceTargetPlayer = nbt.getBoolean("StudioForceTargetPlayer");
     }
 
     public static class FrontierVanguardEntity extends TacticalSquadEntity {

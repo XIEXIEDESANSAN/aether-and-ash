@@ -200,7 +200,8 @@ public class ModularWandItem extends Item {
                 sb.append(name);
             }
             tooltip.add(Text.literal(sb.toString()));
-            tooltip.add(Text.literal("§7空副手潜行+右键可卸下末槽；未学会法术释放可边战边悟"));
+            tooltip.add(Text.literal("§7空副手潜行+右键可卸下末槽；未学会法术有效施法 +5% 领悟度(1.5s冷却)"));
+            tooltip.add(Text.literal("§8未学会法术暂受 +20% 耗蓝与 +2.5° 散射惩罚，领悟至 100% 后解除"));
         }
     }
 }

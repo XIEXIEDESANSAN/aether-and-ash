@@ -78,11 +78,23 @@ public class FrontierItems {
             int resPct = Math.round((st.worldResourcesLeft / Math.max(1.0f, st.maxWorldResources)) * 100f);
             sp.sendMessage(Text.literal("§6=== 灰烬边疆四族沙盘 (第 " + st.simDay + " 日) ==="), false);
             sp.sendMessage(Text.literal("§7世界矿脉剩余: §b" + resPct + "% §7| T4演化反制: §d[" + st.getDominantCounterTag()
-                    + "] §7| 待建方块队列: §f" + StrongholdBuildQueue.pendingCount()), false);
+                    + "] §8(远" + st.rangedKills + "/高" + st.highGroundKills + "/近" + st.meleeKills + ",每日衰减15%)"
+                    + " §7| 待建队列: §f" + StrongholdBuildQueue.pendingCount()), false);
+            sp.sendMessage(Text.literal("§7AI便携包状态: §f" + FrontierLeaderManager.getPackStatusSummary()), false);
+            sp.sendMessage(Text.literal("§7说明：以下声望均为§e全服共享声望§7（≥30 时该族小队不再主动攻击玩家）。"), false);
             for (FrontierSandboxState.FactionData f : st.factions) {
                 String act = DarkForestBrain.ACTION_NAMES[Math.max(0, Math.min(5, f.lastAction))];
-                sp.sendMessage(Text.literal(String.format("%s%s §fT%d | 兵%.0f 科%.1f 声望%d | 策略: §e%s",
+                int pIdx = FrontierLeaderManager.clampProfile(f.profileIdx);
+                int mIdx = FrontierLeaderManager.clampMandate(f.currentMandate);
+                int remDays = Math.max(0, FrontierLeaderManager.TERM_DAYS - (st.simDay - f.termStartDay));
+                String leaderTag = (f.leaderName == null || f.leaderName.isEmpty())
+                        ? "§7待上任"
+                        : ("§f" + f.leaderName + "(" + FrontierLeaderManager.PROFILE_CN[pIdx] + ",余" + remDays + "日)");
+                String badge = f.inCrisis ? " §c[危机休养]" : (f.mandateCompleted ? " §a[已成]" : (f.pendingMandate >= 0 ? " §e[拟改策]" : ""));
+                sp.sendMessage(Text.literal(String.format("%s%s §fT%d | 兵%.0f 科%.1f 共享声望%d | 策略: §e%s",
                         f.colorCode, f.displayName, f.getEvolutionTier(), f.army, f.tech, f.playerReputation, act)), false);
+                sp.sendMessage(Text.literal("  §7领袖: " + leaderTag + " §7| 国策: §d【"
+                        + FrontierLeaderManager.MANDATE_CN[mIdx] + "】" + badge), false);
             }
             String dip1 = "§7人-矮:" + FrontierSandboxState.formatDiplomaticTier(st.getRelation(0, 1))
                     + " §7| 人-精:" + FrontierSandboxState.formatDiplomaticTier(st.getRelation(0, 2))
@@ -92,6 +104,14 @@ public class FrontierItems {
                     + " §7| 精-灰:" + FrontierSandboxState.formatDiplomaticTier(st.getRelation(2, 3));
             sp.sendMessage(Text.literal(dip1), false);
             sp.sendMessage(Text.literal(dip2), false);
+
+            String encLine = switch (st.encounterPhase) {
+                case 1 -> "§e争夺中(0,48) §7进度:" + st.encounterCaptureProgress + "/±15s | 剩余:"
+                        + Math.max(0, FrontierEncounterManager.MAX_ENCOUNTER_SECONDS - st.encounterElapsedSeconds) + "s";
+                case 2 -> "§a已结算 §f" + st.lastEncounterSummary;
+                default -> "§7待触发(前往灰烬边疆 0, 48 旗区)";
+            };
+            sp.sendMessage(Text.literal("§6[前线遭遇·铁送给谁] " + encLine), false);
         }
 
         @Override

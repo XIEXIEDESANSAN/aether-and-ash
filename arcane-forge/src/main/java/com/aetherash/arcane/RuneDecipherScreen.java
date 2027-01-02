@@ -200,14 +200,22 @@ public class RuneDecipherScreen extends Screen {
 
         SpellRegistry.SpellEntry spell = SpellRegistry.getSpell(spellId);
         String titleStr = "符文解密：" + (spell != null ? spell.displayName : spellId);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, titleStr, this.width / 2, panelTop + 10, 0xFFE2E8F0);
-        ctx.drawCenteredTextWithShadow(this.textRenderer, "领悟进度: " + currentMastery + "% / 100%  (连通3对同色符文且不交叉)",
-                this.width / 2, panelTop + 24, 0xFF94A3B8);
+        int nextGain = Math.min(35, Math.max(0, 100 - currentMastery));
+        int nextTotal = Math.min(100, currentMastery + nextGain);
+        String nextHint = nextTotal >= 100
+                ? "本次完成 +" + nextGain + "% → 100% 彻底领悟！"
+                : "本次完成 +" + nextGain + "% → " + nextTotal + "%";
+        ctx.drawCenteredTextWithShadow(this.textRenderer, titleStr, this.width / 2, panelTop + 8, 0xFFE2E8F0);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "领悟进度: " + currentMastery + "% / 100% · " + nextHint,
+                this.width / 2, panelTop + 21, 0xFF7DD3FC);
 
-        // Progress bar
+        // Progress bar (current solid + next-solve preview tint)
         int barW = gw;
-        ctx.fill(gx, panelTop + 38, gx + barW, panelTop + 44, 0xFF1E293B);
-        ctx.fill(gx, panelTop + 38, gx + (barW * currentMastery) / 100, panelTop + 44, 0xFF38BDF8);
+        ctx.fill(gx, panelTop + 34, gx + barW, panelTop + 41, 0xFF1E293B);
+        ctx.fill(gx, panelTop + 34, gx + (barW * nextTotal) / 100, panelTop + 41, 0xFF1D4ED8);
+        ctx.fill(gx, panelTop + 34, gx + (barW * currentMastery) / 100, panelTop + 41, 0xFF38BDF8);
+        ctx.drawCenteredTextWithShadow(this.textRenderer, "连通3对同色符文且路径不交叉",
+                this.width / 2, panelTop + 44, 0xFF94A3B8);
 
         // Draw grid
         for (int r = 0; r < GRID; r++) {

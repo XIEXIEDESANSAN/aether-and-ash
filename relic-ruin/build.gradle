@@ -5,3 +5,11 @@ dependencies {
     implementation project(path: ":arcane-forge", configuration: "namedElements")
     implementation project(path: ":aether-tech", configuration: "namedElements")
 }
+
+tasks.register('runJavaPythonParity', JavaExec) {
+    group = 'verification'
+    description = 'Runs zero-dependency Java-vs-Python 8-case numeric parity verification'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.aetherash.relic.JavaPythonParityTest'
+    args = [rootProject.projectDir.absolutePath]
+}

@@ -1,0 +1,242 @@
+[
+  {
+    "label": "builtin_policy_no_regen",
+    "policy": "relic-ruin\\src\\main\\resources\\data\\relic_ruin\\ai\\dark_forest_policy.json",
+    "vein_regen": false,
+    "exhaust_day": null,
+    "snapshots": [
+      {
+        "day": 0,
+        "world_left": 480.0,
+        "avg_res": 35.0,
+        "min_res": 35.0,
+        "avg_army": 20.0,
+        "min_army": 20.0,
+        "avg_tech": 1.0
+      },
+      {
+        "day": 5,
+        "world_left": 480.0,
+        "avg_res": 9.38,
+        "min_res": 0.0,
+        "avg_army": 20.0,
+        "min_army": 20.0,
+        "avg_tech": 1.85
+      },
+      {
+        "day": 10,
+        "world_left": 480.0,
+        "avg_res": 11.62,
+        "min_res": 2.5,
+        "avg_army": 20.0,
+        "min_army": 20.0,
+        "avg_tech": 1.85
+      },
+      {
+        "day": 12,
+        "world_left": 480.0,
+        "avg_res": 12.52,
+        "min_res": 0.9,
+        "avg_army": 20.0,
+        "min_army": 20.0,
+        "avg_tech": 1.85
+      },
+      {
+        "day": 15,
+        "world_left": 480.0,
+        "avg_res": 8.25,
+        "min_res": 0.0,
+        "avg_army": 20.0,
+        "min_army": 20.0,
+        "avg_tech": 2.14
+      },
+      {
+        "day": 20,
+        "world_left": 480.0,
+        "avg_res": 11.5,
+        "min_res": 0.0,
+        "avg_army": 20.0,
+        "min_army": 20.0,
+        "avg_tech": 2.14
+      },
+      {
+        "day": 24,
+        "world_left": 480.0,
+        "avg_res": 14.1,
+        "min_res": 0.0,
+        "avg_army": 20.0,
+        "min_army": 20.0,
+        "avg_tech": 2.14
+      },
+      {
+        "day": 30,
+        "world_left": 480.0,
+        "avg_res": 12.25,
+        "min_res": 0.0,
+        "avg_army": 20.0,
+        "min_army": 20.0,
+        "avg_tech": 2.44
+      }
+    ]
+  },
+  {
+    "label": "mc_candidate_no_regen",
+    "policy": "dark_forest_policy_mc.json",
+    "vein_regen": false,
+    "exhaust_day": 14,
+    "snapshots": [
+      {
+        "day": 0,
+        "world_left": 480.0,
+        "avg_res": 35.0,
+        "min_res": 35.0,
+        "avg_army": 20.0,
+        "min_army": 20.0,
+        "avg_tech": 1.0
+      },
+      {
+        "day": 5,
+        "world_left": 267.5,
+        "avg_res": 72.65,
+        "min_res": 56.82,
+        "avg_army": 33.81,
+        "min_army": 31.05,
+        "avg_tech": 1.0
+      },
+      {
+        "day": 10,
+        "world_left": 66.5,
+        "avg_res": 91.35,
+        "min_res": 68.18,
+        "avg_army": 46.88,
+        "min_army": 42.1,
+        "avg_tech": 1.15
+      },
+      {
+        "day": 12,
+        "world_left": 37.0,
+        "avg_res": 69.2,
+        "min_res": 57.25,
+        "avg_army": 48.8,
+        "min_army": 46.0,
+        "avg_tech": 1.83
+      },
+      {
+        "day": 15,
+        "world_left": 0.0,
+        "avg_res": 34.03,
+        "min_res": 3.58,
+        "avg_army": 51.62,
+        "min_army": 46.91,
+        "avg_tech": 2.86
+      },
+      {
+        "day": 20,
+        "world_left": 0.0,
+        "avg_res": 2.57,
+        "min_res": 0.0,
+        "avg_army": 51.62,
+        "min_army": 46.91,
+        "avg_tech": 3.12
+      },
+      {
+        "day": 24,
+        "world_left": 0.0,
+        "avg_res": 0.0,
+        "min_res": 0.0,
+        "avg_army": 51.62,
+        "min_army": 46.91,
+        "avg_tech": 3.12
+      },
+      {
+        "day": 30,
+        "world_left": 0.0,
+        "avg_res": 0.0,
+        "min_res": 0.0,
+        "avg_army": 51.62,
+        "min_army": 46.91,
+        "avg_tech": 3.12
+      }
+    ]
+  },
+  {
+    "label": "mc_candidate_with_12d_vein_regen",
+    "policy": "dark_forest_policy_mc.json",
+    "vein_regen": true,
+    "exhaust_day": 17,
+    "snapshots": [
+      {
+        "day": 0,
+        "world_left": 480.0,
+        "avg_res": 35.0,
+        "min_res": 35.0,
+        "avg_army": 20.0,
+        "min_army": 20.0,
+        "avg_tech": 1.0
+      },
+      {
+        "day": 5,
+        "world_left": 267.5,
+        "avg_res": 72.65,
+        "min_res": 56.82,
+        "avg_army": 33.81,
+        "min_army": 31.05,
+        "avg_tech": 1.0
+      },
+      {
+        "day": 10,
+        "world_left": 66.5,
+        "avg_res": 91.35,
+        "min_res": 68.18,
+        "avg_army": 46.88,
+        "min_army": 42.1,
+        "avg_tech": 1.15
+      },
+      {
+        "day": 12,
+        "world_left": 64.5,
+        "avg_res": 75.32,
+        "min_res": 57.25,
+        "avg_army": 49.61,
+        "min_army": 46.0,
+        "avg_tech": 1.71
+      },
+      {
+        "day": 15,
+        "world_left": 18.5,
+        "avg_res": 39.19,
+        "min_res": 3.58,
+        "avg_army": 52.6,
+        "min_army": 46.0,
+        "avg_tech": 2.87
+      },
+      {
+        "day": 20,
+        "world_left": 0.0,
+        "avg_res": 10.49,
+        "min_res": 0.0,
+        "avg_army": 53.96,
+        "min_army": 46.0,
+        "avg_tech": 3.15
+      },
+      {
+        "day": 24,
+        "world_left": 19.0,
+        "avg_res": 5.25,
+        "min_res": 0.0,
+        "avg_army": 55.33,
+        "min_army": 46.0,
+        "avg_tech": 3.15
+      },
+      {
+        "day": 30,
+        "world_left": 0.0,
+        "avg_res": 0.0,
+        "min_res": 0.0,
+        "avg_army": 56.95,
+        "min_army": 46.0,
+        "avg_tech": 3.15
+      }
+    ]
+  }
+]

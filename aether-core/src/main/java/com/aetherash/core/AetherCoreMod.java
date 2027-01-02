@@ -98,7 +98,9 @@ public class AetherCoreMod implements ModInitializer {
             new BountyBoardBlock(FabricBlockSettings.create().strength(2.5f).sounds(BlockSoundGroup.WOOD)));
     public static final Item ARCANE_WHETSTONE = registerItem("arcane_whetstone",
             new WhetstoneItem(new FabricItemSettings().maxDamage(16)));
-    public static BlockEntityType<WarBannerBlock.WarBannerBlockEntity> WAR_BANNER_BE;
+    public static final BlockEntityType<WarBannerBlock.WarBannerBlockEntity> WAR_BANNER_BE = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "war_banner"),
+            FabricBlockEntityTypeBuilder.create(WarBannerBlock.WarBannerBlockEntity::new, WAR_BANNER).build());
     public static final Block SOUL_GRAVE = registerBlock("soul_grave",
             new SoulGraveBlock(FabricBlockSettings.create().strength(4.0f, 1200.0f).nonOpaque().luminance(9).sounds(BlockSoundGroup.STONE)));
     public static final BlockEntityType<SoulGraveBlockEntity> SOUL_GRAVE_BE = Registry.register(
@@ -439,6 +441,29 @@ public class AetherCoreMod implements ModInitializer {
                         ), false);
                         return 1;
                     }))
+                    .then(CommandManager.literal("perf")
+                            .requires(src -> src.hasPermissionLevel(2))
+                            .executes(ctx -> {
+                                var server = ctx.getSource().getServer();
+                                float mspt = server.getTickTime();
+                                float tps = mspt <= 0.001f ? 20.0f : Math.min(20.0f, 1000.0f / mspt);
+                                int chunks = 0;
+                                for (ServerWorld w : server.getWorlds()) {
+                                    chunks += w.getChunkManager().getLoadedChunkCount();
+                                }
+                                final int totalChunks = chunks;
+                                Runtime rt = Runtime.getRuntime();
+                                long usedMb = (rt.totalMemory() - rt.freeMemory()) / (1024L * 1024L);
+                                long maxMb = rt.maxMemory() / (1024L * 1024L);
+                                AetherConfig c = AetherConfig.get();
+                                ctx.getSource().sendFeedback(() -> Text.literal(String.format(
+                                        "§b[苍穹服况] §fMSPT=§e%.2fms §7(TPS=%.1f) §f| 在线=%d | 已加载区块=%d | 内存=%d/%dMB | 地脉再生=%s 无人休眠=%s",
+                                        mspt, tps, server.getCurrentPlayerCount(), totalChunks, usedMb, maxMb,
+                                        c.enableTermVeinRegen ? "开" : "关",
+                                        c.pauseFrontierWhenEmpty ? "开" : "关"
+                                )), false);
+                                return 1;
+                            }))
                     .then(CommandManager.literal("reload")
                             .requires(src -> src.hasPermissionLevel(2))
                             .executes(ctx -> {
@@ -448,6 +473,8 @@ public class AetherCoreMod implements ModInitializer {
                                         "§a[苍穹配置已热重载] §f灵魂碑=" + c.enableSoulGrave
                                                 + " | 血月=" + c.enableBloodMoon + "(每" + c.bloodMoonIntervalDays + "天)"
                                                 + " | Boss血量倍率=" + c.bossHealthMultiplier + "x"
+                                                + " | 地脉再生=" + c.enableTermVeinRegen
+                                                + " | 无人休眠=" + c.pauseFrontierWhenEmpty
                                 ), true);
                                 return 1;
                             }))

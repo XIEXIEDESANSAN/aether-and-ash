@@ -122,16 +122,20 @@ public class ArcaneManaState extends PersistentState {
 
         SpellRegistry.SpellEntry entry = SpellRegistry.getSpell(spellId);
         String name = entry != null ? entry.displayName : spellId;
+        int actualGain = next - prev;
+        int remain = 100 - next;
         if (next >= 100) {
             player.getServerWorld().playSound(null, player.getBlockPos(),
                     SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.85f, 1.15f);
-            player.sendMessage(Text.literal("§d✨ 彻底领悟法术【" + name + "】！已解锁徒手直放与法杖全效施法！"), false);
+            player.sendMessage(Text.literal("§d✨ 彻底领悟法术【" + name + "】！(+" + actualGain + "% → 100%) 已解锁徒手直放与法杖全效施法！"), false);
         } else if (!combatSource) {
+            int solvesLeft = (int) Math.ceil(remain / 35.0);
             player.getServerWorld().playSound(null, player.getBlockPos(),
                     SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.9f, 1.25f);
-            player.sendMessage(Text.literal("§b[符文解密] §f【" + name + "】领悟度提升至 §e" + next + "%§f / 100%"), false);
+            player.sendMessage(Text.literal("§b[符文解密] §f【" + name + "】§a+" + actualGain + "% §7(" + prev + "% → §e" + next + "%§7/100%，再解密约 " + solvesLeft + " 次满级；或借杖实战 +5%/次)"), false);
         } else {
-            player.sendMessage(Text.literal("§b[借杖顿悟] §f【" + name + "】领悟度 §e" + next + "%"), true);
+            int castsLeft = (int) Math.ceil(remain / 5.0);
+            player.sendMessage(Text.literal("§b[借杖顿悟] §f【" + name + "】§a+" + actualGain + "% §e(" + next + "%/100%，下次有效施法 +5%，还需约 " + castsLeft + " 次)"), true);
         }
     }
 

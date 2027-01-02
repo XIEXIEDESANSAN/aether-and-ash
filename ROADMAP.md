@@ -65,13 +65,21 @@
   - 玩家可通过 `/frontier supply <human|dwarf|elf|ash>` 运送军需刷声望（≥30 免遭该族主动攻击并获阵营战术庇护）或通过 `/frontier diplomacy` 斡旋。
 - **据点分帧实体化**：玩家靠近四族象限据点（或执行 `/frontier buildstronghold`）时通过 `StrongholdBuildQueue` 以每 tick ≤16 格的速度分帧构筑四种种族风格前线哨堡，零卡服。
 
-### v7.2.0 — 群服长线运营与打磨 ✅ 已完成并验证
-- 扩展 `config/aether-ash.json` 细粒度平衡开关（`overworldPowerScale`、`aiEvolutionSpeed`、`frontierSimIntervalDays`、`diplomacyFrequency`、`enableStrongholdBuildQueue`）。
-- 全面补全《苍穹法典》(`AetherCodexScreen`) 至 11 章，收录魔法、轻工坊、四大种族外交与「苍穹裂隙大灾变」世界观残页。
-- 贴图、粒子特效、音效、真实 MC 区块地图导出/训练闭环（`/frontier exportmap` → `dark_forest_arena.html` & `train_es.py --mc-map`）全部收口。
+### v7.2.0 — 群服长线运营、AI 联训与一周实测 ✅ 已编译验通（当前测试服版本）
+- 扩展 `config/aether-ash.json` 细粒度平衡开关（`overworldPowerScale`、`aiEvolutionSpeed`、`frontierSimIntervalDays`、`diplomacyFrequency`、`enableStrongholdBuildQueue`、`enableTermVeinRegen`、`pauseFrontierWhenEmpty`）。
+- 补全《苍穹秘典》(`AetherCodexScreen`) 至 12 章（含第 12 章主世界开荒前三步路线）、光球卷轴主世界配方、法杖双路径熟练度可视提示，以及非 OP 前线遭遇战「铁送给谁」。
+- 实装 12 天领袖换届、每日国策议会、`config/aether-ash-pack/` 热重载、纯 Python 3 云端联训套件与 Java-Python 312 项一致性校验（`maxAbsErr=7.105e-15`），详见 [docs/WEEK_TEST_PLAYER_GUIDE.md](docs/WEEK_TEST_PLAYER_GUIDE.md)。
+
+### v8.0.0 — 双位面空间裂隙、科技竞速与多物种统一（下一阶段主线）📋 已定稿待开工
+- **完整世界观与工程实施清单**：见 [docs/WORLD_LORE_V2_DIRECTION.md](docs/WORLD_LORE_V2_DIRECTION.md) 与 [docs/V8_BUILD_ROADMAP.md](docs/V8_BUILD_ROADMAP.md)。
+- **M1 · 统一「空间裂隙」事件**：短时/长时裂隙同步生成、魔力场启蒙、长时裂隙骤闭迁徙形成魔法遗迹，以及主位面「寻隙 → 测隙 → 开隙 → 扩隙」科技链。
+- **M2 · 生命周期、实体粮仓与五大智慧文明**：实装生老病死、进食、开垦、实体粮仓偷袭断粮战术，扩充为人类/矮人/精灵/兽人/地精商团五大高级 AI 文明。
+- **M3 · 四大魔法学派**：自然 / 元素 / 符文地脉 / 空间裂隙四大学派与五族特质绑定。
+- **M4 · 魔物生态与霸主巢穴攻略（取代旧 Boss）**：低级生态 AI（赤铁蚁群、蚀根菌脉、霜脊魔狼）+ 巨龙巢穴、独眼巨人岩堡等实体巢穴首领攻略（保留旧 Boss 注册表 ID 防老存档损坏）。
+- **M5 · AI 情报博弈 IF 线与终局统一**：智慧文明到达「维度探测」后由 AI 自主抉择隐瞒独攀或公开结盟速推跨界入侵，以「统一魔法位面」作为最终通关任务。
 
 ---
 
-## 三、背景世界观规划（已定稿写入 `LORE.md`）
-- 围绕**「苍穹裂隙大灾变」**串联全套 Mod：旧纪元失控的苍穹魔导网络崩塌后，主世界退化为零星村庄与荒野遗迹，而当年被撕裂出去的核心大陆化作被灰烬迷雾封锁的**「灰烬边疆」**——人类、矮人、精灵与灰烬氏族至今仍在那里围绕苍穹裂隙争夺旧纪元遗留的锻造与魔导遗产。
-- 故事拆成碎片放进**《苍穹法典》、Boss 奖杯铭文、未解密魔法卷轴残页与阵营外交对话**里。
+## 三、文档导航
+- 世界观母本：[LORE.md](LORE.md)（v8.0 定稿） · [docs/WORLD_LORE_CURRENT.md](docs/WORLD_LORE_CURRENT.md)（v7.2.0 现状底稿）
+- 文档中心索引：[docs/README.md](docs/README.md)
